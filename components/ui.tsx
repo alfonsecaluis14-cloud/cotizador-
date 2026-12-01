@@ -84,6 +84,7 @@ export function Numero({
   placeholder,
   sufijo,
   prefijo,
+  etiqueta,
 }: {
   valor: number | null;
   onValor: (n: number) => void;
@@ -92,6 +93,8 @@ export function Numero({
   placeholder?: string;
   sufijo?: string;
   prefijo?: string;
+  /** Nombre para lectores de pantalla cuando no hay <label> visible. */
+  etiqueta?: string;
 }) {
   const [txt, setTxt] = useState(mostrarNumero(valor, decimales));
   const ultimo = useRef(valor);
@@ -107,6 +110,7 @@ export function Numero({
       {prefijo && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">{prefijo}</span>}
       <input
         id={id}
+        aria-label={etiqueta}
         type="text"
         inputMode="decimal"
         autoComplete="off"

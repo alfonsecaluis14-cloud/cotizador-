@@ -1,13 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { nuevoId } from "@/lib/id";
 import { validarRespaldo, type Respaldo as TRespaldo } from "@/lib/storage";
 import { descargarArchivo } from "@/lib/whatsapp";
 import { useApp } from "./AppProvider";
 import { Boton, Dialogo, ICONOS, Icono } from "./ui";
 
 export function Respaldo() {
-  const { exportarRespaldo, importarRespaldo, avisar, cotizaciones } = useApp();
+  const { exportarRespaldo, importarRespaldo, avisar, cotizaciones, facturas, respaldoPrevio } = useApp();
   const archivo = useRef<HTMLInputElement>(null);
   const [pendiente, setPendiente] = useState<TRespaldo | null>(null);
 
@@ -21,7 +22,7 @@ export function Respaldo() {
   async function leerArchivo(f: File | undefined) {
     if (!f) return;
     try {
-      const r = validarRespaldo(JSON.parse(await f.text()));
+      const r = validarRespaldo(JSON.parse(await f.text()), nuevoId);
       if (!r) throw new Error();
       setPendiente(r);
     } catch {
@@ -44,15 +45,24 @@ export function Respaldo() {
           Importar respaldo
         </Boton>
         <input ref={archivo} type="file" accept="application/json,.json" className="hidden" onChange={(e) => leerArchivo(e.target.files?.[0])} />
+        {respaldoPrevio && (
+          <button
+            type="button"
+            onClick={() => descargarArchivo(new Blob([respaldoPrevio], { type: "application/json" }), "cotizador-copia-antes-de-actualizar.json")}
+            className="min-h-11 text-sm font-semibold text-slate-500 underline"
+          >
+            Descargar la copia automática de antes de la actualización
+          </button>
+        )}
       </div>
       <Dialogo
         abierto={!!pendiente}
         titulo="¿Importar este respaldo?"
         mensaje={
           <>
-            Trae {pendiente?.cotizaciones.length ?? 0} cotizaciones
-            {pendiente?.negocio?.nombre ? ` de ${pendiente.negocio.nombre}` : ""}. Va a <b>reemplazar</b> lo que tienes ahora ({cotizaciones.length} cotizaciones, tus
-            precios y tu negocio).
+            Trae {pendiente?.cotizaciones.length ?? 0} cotizaciones, {pendiente?.facturas.length ?? 0} facturas y {pendiente?.tipos.length ?? 0} servicios
+            {pendiente?.negocio?.nombre ? ` de ${pendiente.negocio.nombre}` : ""}. Va a <b>reemplazar</b> lo que tienes ahora ({cotizaciones.length} cotizaciones,{" "}
+            {facturas.length} facturas, tus servicios y tu negocio).
           </>
         }
         textoConfirmar="Sí, reemplazar"

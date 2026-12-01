@@ -1,13 +1,23 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { aNumero, calcularCobro, calcularTotales, normalizarTipo, numeroDocumento, redondear, totalCotizacion } from "@/lib/calculos";
+import { aNumero, calcularCobro, limpiarPrefijo, numeroDocumento, redondear, siguienteNumero, totalCotizacion } from "@/lib/calculos";
 import { nuevoId } from "@/lib/id";
-import { tiposDeOficio } from "@/lib/oficios";
-import { CLAVES, escribir, leer, type Respaldo } from "@/lib/storage";
-import type { Borrador, Cotizacion, Negocio, Pago, TipoTrabajo } from "@/lib/tipos";
+import { mayorNumeroUsado, migrarDocumentos, migrarServicios, VERSION_DATOS } from "@/lib/migracion";
+import { normalizarCategoria, tiposDeOficio } from "@/lib/oficios";
+import { CLAVES, escribir, leer, leerCrudo, type Respaldo } from "@/lib/storage";
+import type { Borrador, Cotizacion, Factura, MetodoPago, Negocio, Numeracion, Pago, TipoTrabajo } from "@/lib/tipos";
 
 type TipoAviso = "ok" | "error";
+
+export const NUMERACION_POR_DEFECTO: Numeracion = { prefijoCot: "COT", inicioCot: 1, prefijoFac: "FAC", inicioFac: 1 };
+
+export interface NuevoPago {
+  monto: number;
+  nota: string;
+  metodo: MetodoPago;
+  fecha: string; // ISO
+}
 
 interface Ctx {
   cargado: boolean;
@@ -16,17 +26,28 @@ interface Ctx {
   tipos: TipoTrabajo[];
   preciosEditados: boolean;
   cotizaciones: Cotizacion[];
+  facturas: Factura[];
+  /** Copia automática de los datos antes de la actualización (texto JSON), o null. */
+  respaldoPrevio: string | null;
   guardarNegocio: (n: Negocio) => void;
   guardarTipos: (t: TipoTrabajo[], preciosCambiados?: boolean) => void;
-  /** Agrega los trabajos de ejemplo de un oficio (sin repetir los que ya tiene). Devuelve cuántos agregó. */
   agregarOficio: (oficioId: string) => number;
   crearCotizacion: (b: Borrador) => Cotizacion | null;
+  /** Cambia una cotización (no anulada). Recalcula el total. */
   actualizarCotizacion: (id: string, cambios: Partial<Cotizacion>) => void;
-  borrarCotizacion: (id: string) => void;
-  /** Convierte una cotización en factura (sin valor fiscal). */
-  facturar: (id: string) => Cotizacion | null;
-  registrarPago: (id: string, monto: number, nota: string) => Pago | null;
-  borrarPago: (id: string, pagoId: string) => void;
+  anularCotizacion: (id: string) => void;
+  /** Convierte una cotización en factura (borrador editable, ya con su número). */
+  facturar: (cotizacionId: string) => Factura | null;
+  /** Cambia una factura que todavía no se ha emitido. */
+  actualizarFactura: (id: string, cambios: Partial<Factura>) => boolean;
+  emitirFactura: (id: string) => void;
+  anularFactura: (id: string) => void;
+  registrarPago: (facturaId: string, pago: NuevoPago) => Pago | null;
+  borrarPago: (facturaId: string, pagoId: string) => void;
+  /** Al enviar o descargar: la cotización Borrador pasa a Enviada; la factura se emite. */
+  marcarEnviado: (doc: "cotizacion" | "factura", id: string) => void;
+  /** Próximos números (para mostrarlos en Mi negocio). */
+  proximos: { cot: string; fac: string };
   exportarRespaldo: () => Respaldo;
   importarRespaldo: (r: Respaldo) => void;
   aviso: { texto: string; tipo: TipoAviso } | null;
@@ -47,13 +68,25 @@ function sinAcentos(s: string) {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 }
 
+/** Servicios en el formato actual, con su categoría normalizada (nombres viejos → nuevos). */
+function prepararServicios(tipos: TipoTrabajo[]): TipoTrabajo[] {
+  return migrarServicios(tipos).map((t) => ({ ...t, oficio: normalizarCategoria(t.oficio) }));
+}
+
+function numeracionDe(n: Negocio | null): Numeracion {
+  return { ...NUMERACION_POR_DEFECTO, ...(n?.numeracion ?? {}) };
+}
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [cargado, setCargado] = useState(false);
   const [negocio, setNegocio] = useState<Negocio | null>(null);
   const [tipos, setTipos] = useState<TipoTrabajo[]>([]);
   const [preciosEditados, setPreciosEditados] = useState(false);
   const [cotizaciones, setCotizaciones] = useState<Cotizacion[]>([]);
+  const [facturas, setFacturas] = useState<Factura[]>([]);
+  const [respaldoPrevio, setRespaldoPrevio] = useState<string | null>(null);
   const [aviso, setAviso] = useState<Ctx["aviso"]>(null);
+  const [contadores, setContadores] = useState({ cot: 0, fac: 0 }); // para mostrar los próximos números
   const contador = useRef(0);
   const contadorFac = useRef(0);
   const contadorRec = useRef(0);
@@ -67,28 +100,70 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const guardar = useCallback(
     (clave: string, valor: unknown) => {
-      if (!escribir(clave, valor)) avisar(ERROR_GUARDAR, "error");
+      const ok = escribir(clave, valor);
+      if (!ok) avisar(ERROR_GUARDAR, "error");
+      return ok;
     },
     [avisar],
   );
 
+  const fijarContador = useCallback((tipo: "cot" | "fac", n: number) => {
+    if (tipo === "cot") {
+      contador.current = n;
+      escribir(CLAVES.contador, n);
+    } else {
+      contadorFac.current = n;
+      escribir(CLAVES.contadorFac, n);
+    }
+    setContadores({ cot: contador.current, fac: contadorFac.current });
+  }, []);
+
+  // ---------- Carga y migración ----------
   useEffect(() => {
-    const n = leer<Negocio | null>(CLAVES.negocio, null);
-    // Los precios guardados con la versión vieja (solo planchas) se pasan al formato nuevo.
-    const guardados = leer<TipoTrabajo[] | null>(CLAVES.tipos, null);
-    const t = Array.isArray(guardados) ? guardados.map(normalizarTipo) : [];
-    if (Array.isArray(guardados) && JSON.stringify(t) !== JSON.stringify(guardados)) escribir(CLAVES.tipos, t);
-    const cs = leer<Cotizacion[]>(CLAVES.cotizaciones, []);
-    contador.current = Number(leer<number>(CLAVES.contador, 0)) || 0;
-    contadorFac.current = Number(leer<number>(CLAVES.contadorFac, 0)) || 0;
-    contadorRec.current = Number(leer<number>(CLAVES.contadorRec, 0)) || 0;
-    setNegocio(n);
+    const version = Number(leer<number>(CLAVES.version, 1)) || 1;
+    const tiposGuardados = leer<TipoTrabajo[] | null>(CLAVES.tipos, null);
+    const cotsGuardadas = leer<Cotizacion[]>(CLAVES.cotizaciones, []);
+    const facsGuardadas = leer<Factura[]>(CLAVES.facturas, []);
+    const hayDatos = Array.isArray(tiposGuardados) || (Array.isArray(cotsGuardadas) && cotsGuardadas.length > 0);
+
+    // Respaldo automático ANTES de tocar nada (una sola vez).
+    if (version < VERSION_DATOS && hayDatos && !leerCrudo(CLAVES.respaldoAntesV2)) {
+      const copia: Record<string, unknown> = { app: "cotizador-pro", tipoRespaldo: "automatico-antes-de-actualizar", creadoEl: new Date().toISOString() };
+      for (const k of [CLAVES.negocio, CLAVES.tipos, CLAVES.preciosEditados, CLAVES.cotizaciones, CLAVES.contador, CLAVES.contadorFac, CLAVES.contadorRec, CLAVES.borrador]) {
+        copia[k] = leerCrudo(k);
+      }
+      escribir(CLAVES.respaldoAntesV2, copia);
+    }
+
+    const t = prepararServicios(Array.isArray(tiposGuardados) ? tiposGuardados : []);
+    const { cotizaciones: cs, facturas: fs } = migrarDocumentos(
+      Array.isArray(cotsGuardadas) ? cotsGuardadas : [],
+      Array.isArray(facsGuardadas) ? facsGuardadas : [],
+      nuevoId,
+    );
+
+    if (Array.isArray(tiposGuardados) && JSON.stringify(t) !== JSON.stringify(tiposGuardados)) escribir(CLAVES.tipos, t);
+    if (version < VERSION_DATOS) {
+      escribir(CLAVES.cotizaciones, cs);
+      escribir(CLAVES.facturas, fs);
+      escribir(CLAVES.version, VERSION_DATOS);
+    }
+
+    contador.current = Math.max(Number(leer<number>(CLAVES.contador, 0)) || 0, mayorNumeroUsado(cs.map((c) => c.numero)));
+    contadorFac.current = Math.max(Number(leer<number>(CLAVES.contadorFac, 0)) || 0, mayorNumeroUsado(fs.map((f) => f.numero)));
+    contadorRec.current = Math.max(Number(leer<number>(CLAVES.contadorRec, 0)) || 0, mayorNumeroUsado(fs.flatMap((f) => f.pagos.map((p) => p.recibo))));
+    setContadores({ cot: contador.current, fac: contadorFac.current });
+
+    setNegocio(leer<Negocio | null>(CLAVES.negocio, null));
     setTipos(t);
     setPreciosEditados(Boolean(leer<boolean>(CLAVES.preciosEditados, false)));
-    setCotizaciones(Array.isArray(cs) ? cs : []);
+    setCotizaciones(cs);
+    setFacturas(fs);
+    setRespaldoPrevio(leerCrudo(CLAVES.respaldoAntesV2));
     setCargado(true);
   }, []);
 
+  // ---------- Negocio y catálogo ----------
   const guardarNegocio = useCallback(
     (n: Negocio) => {
       setNegocio(n);
@@ -119,22 +194,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [tipos, guardarTipos],
   );
 
-  /** Guarda la lista completa; si no se puede, avisa y devuelve false. */
+  // ---------- Guardado de documentos ----------
   const guardarCotizaciones = useCallback(
     (cs: Cotizacion[]) => {
-      if (!escribir(CLAVES.cotizaciones, cs)) {
-        avisar(ERROR_GUARDAR, "error");
-        return false;
-      }
+      if (!guardar(CLAVES.cotizaciones, cs)) return false;
       setCotizaciones(cs);
       return true;
     },
-    [avisar],
+    [guardar],
   );
 
+  const guardarFacturas = useCallback(
+    (fs: Factura[]) => {
+      if (!guardar(CLAVES.facturas, fs)) return false;
+      setFacturas(fs);
+      return true;
+    },
+    [guardar],
+  );
+
+  // ---------- Cotizaciones ----------
   const crearCotizacion = useCallback(
     (b: Borrador): Cotizacion | null => {
       if (!negocio) return null;
+      const num = numeracionDe(negocio);
+      const n = siguienteNumero(contador.current, num.inicioCot);
       const config = {
         moneda: negocio.moneda,
         itbisActivo: negocio.itbisActivo,
@@ -143,123 +227,204 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         validezDias: negocio.validezDias,
         condiciones: negocio.condiciones,
       };
-      const siguiente = contador.current + 1;
       const c: Cotizacion = {
         ...structuredClone(b),
+        doc: "cotizacion",
         id: nuevoId(),
-        numero: numeroDocumento("COT", siguiente),
+        numero: numeroDocumento(limpiarPrefijo(num.prefijoCot, "COT"), n),
         fecha: new Date().toISOString(),
-        estado: "Enviada",
+        estado: "Borrador",
         config,
-        total: calcularTotales(b.partidas, b.extras, config).total,
+        total: redondear(totalCotizacion({ ...b, config })),
       };
       if (!guardarCotizaciones([c, ...cotizaciones])) return null;
-      contador.current = siguiente;
-      escribir(CLAVES.contador, siguiente);
+      fijarContador("cot", n);
       return c;
     },
-    [negocio, cotizaciones, guardarCotizaciones],
+    [negocio, cotizaciones, guardarCotizaciones, fijarContador],
   );
 
   const actualizarCotizacion = useCallback(
     (id: string, cambios: Partial<Cotizacion>) => {
-      guardarCotizaciones(cotizaciones.map((c) => (c.id === id ? { ...c, ...cambios } : c)));
-    },
-    [cotizaciones, guardarCotizaciones],
-  );
-
-  const borrarCotizacion = useCallback(
-    (id: string) => {
-      guardarCotizaciones(cotizaciones.filter((c) => c.id !== id));
-    },
-    [cotizaciones, guardarCotizaciones],
-  );
-
-  const facturar = useCallback(
-    (id: string): Cotizacion | null => {
-      const c = cotizaciones.find((x) => x.id === id);
-      if (!c) return null;
-      if (c.factura) return c;
-      const siguiente = contadorFac.current + 1;
-      const nueva: Cotizacion = { ...c, estado: "Aprobada", factura: { numero: numeroDocumento("FAC", siguiente), fecha: new Date().toISOString(), pagos: [] } };
-      if (!guardarCotizaciones(cotizaciones.map((x) => (x.id === id ? nueva : x)))) return null;
-      contadorFac.current = siguiente;
-      escribir(CLAVES.contadorFac, siguiente);
-      return nueva;
-    },
-    [cotizaciones, guardarCotizaciones],
-  );
-
-  const registrarPago = useCallback(
-    (id: string, monto: number, nota: string): Pago | null => {
-      const c = cotizaciones.find((x) => x.id === id);
-      if (!c?.factura) return null;
-      const cobro = calcularCobro(totalCotizacion(c), c.factura.pagos);
-      const valor = redondear(Math.min(aNumero(monto), cobro.pendiente));
-      if (valor <= 0) return null;
-      const siguiente = contadorRec.current + 1;
-      const pago: Pago = { id: nuevoId(), recibo: numeroDocumento("REC", siguiente), fecha: new Date().toISOString(), monto: valor, nota: nota.trim().slice(0, 80) };
-      const nueva: Cotizacion = { ...c, factura: { ...c.factura, pagos: [...c.factura.pagos, pago] } };
-      if (!guardarCotizaciones(cotizaciones.map((x) => (x.id === id ? nueva : x)))) return null;
-      contadorRec.current = siguiente;
-      escribir(CLAVES.contadorRec, siguiente);
-      return pago;
-    },
-    [cotizaciones, guardarCotizaciones],
-  );
-
-  const borrarPago = useCallback(
-    (id: string, pagoId: string) => {
       guardarCotizaciones(
-        cotizaciones.map((c) => (c.id === id && c.factura ? { ...c, factura: { ...c.factura, pagos: c.factura.pagos.filter((p) => p.id !== pagoId) } } : c)),
+        cotizaciones.map((c) => {
+          if (c.id !== id || c.anulada) return c;
+          const nueva = { ...c, ...cambios };
+          return { ...nueva, total: redondear(totalCotizacion(nueva)) };
+        }),
       );
     },
     [cotizaciones, guardarCotizaciones],
   );
 
+  const anularCotizacion = useCallback(
+    (id: string) => {
+      guardarCotizaciones(cotizaciones.map((c) => (c.id === id && !c.anulada ? { ...c, anulada: new Date().toISOString() } : c)));
+    },
+    [cotizaciones, guardarCotizaciones],
+  );
+
+  // ---------- Facturas ----------
+  const facturar = useCallback(
+    (cotizacionId: string): Factura | null => {
+      const c = cotizaciones.find((x) => x.id === cotizacionId);
+      if (!c || c.anulada) return null;
+      const existente = c.facturaId ? facturas.find((f) => f.id === c.facturaId && !f.anulada) : undefined;
+      if (existente) return existente;
+      const num = numeracionDe(negocio);
+      const n = siguienteNumero(contadorFac.current, num.inicioFac);
+      const f: Factura = {
+        doc: "factura",
+        id: nuevoId(),
+        numero: numeroDocumento(limpiarPrefijo(num.prefijoFac, "FAC"), n),
+        fecha: new Date().toISOString(),
+        cliente: structuredClone(c.cliente),
+        partidas: structuredClone(c.partidas),
+        extras: structuredClone(c.extras),
+        desglosado: c.desglosado,
+        incluirMateriales: c.incluirMateriales,
+        config: structuredClone(c.config),
+        total: c.total,
+        cotizacionId: c.id,
+        cotizacionNumero: c.numero,
+        emitida: false,
+        pagos: [],
+      };
+      if (!guardarFacturas([f, ...facturas])) return null;
+      fijarContador("fac", n);
+      guardarCotizaciones(cotizaciones.map((x) => (x.id === c.id ? { ...x, estado: "Aprobada", facturaId: f.id, facturaNumero: f.numero } : x)));
+      return f;
+    },
+    [cotizaciones, facturas, negocio, guardarFacturas, guardarCotizaciones, fijarContador],
+  );
+
+  const actualizarFactura = useCallback(
+    (id: string, cambios: Partial<Factura>) => {
+      const f = facturas.find((x) => x.id === id);
+      if (!f || f.anulada || f.emitida) return false;
+      const nueva: Factura = { ...f, ...cambios, doc: "factura" };
+      return guardarFacturas(facturas.map((x) => (x.id === id ? { ...nueva, total: redondear(totalCotizacion(nueva)) } : x)));
+    },
+    [facturas, guardarFacturas],
+  );
+
+  const emitirFactura = useCallback(
+    (id: string) => {
+      guardarFacturas(facturas.map((f) => (f.id === id && !f.anulada && !f.emitida ? { ...f, emitida: true, fecha: new Date().toISOString() } : f)));
+    },
+    [facturas, guardarFacturas],
+  );
+
+  const anularFactura = useCallback(
+    (id: string) => {
+      guardarFacturas(facturas.map((f) => (f.id === id && !f.anulada ? { ...f, anulada: new Date().toISOString() } : f)));
+    },
+    [facturas, guardarFacturas],
+  );
+
+  const registrarPago = useCallback(
+    (facturaId: string, datos: NuevoPago): Pago | null => {
+      const f = facturas.find((x) => x.id === facturaId);
+      if (!f || f.anulada) return null;
+      const cobro = calcularCobro(totalCotizacion(f), f.pagos);
+      const valor = redondear(Math.min(aNumero(datos.monto), cobro.pendiente));
+      if (valor <= 0) return null;
+      const siguiente = contadorRec.current + 1;
+      const pago: Pago = {
+        id: nuevoId(),
+        recibo: numeroDocumento("REC", siguiente),
+        fecha: datos.fecha,
+        monto: valor,
+        nota: datos.nota.trim().slice(0, 80),
+        metodo: datos.metodo,
+      };
+      // Registrar un pago emite la factura (ya no se puede editar).
+      const nueva: Factura = { ...f, emitida: true, pagos: [...f.pagos, pago] };
+      if (!guardarFacturas(facturas.map((x) => (x.id === facturaId ? nueva : x)))) return null;
+      contadorRec.current = siguiente;
+      escribir(CLAVES.contadorRec, siguiente);
+      return pago;
+    },
+    [facturas, guardarFacturas],
+  );
+
+  const borrarPago = useCallback(
+    (facturaId: string, pagoId: string) => {
+      guardarFacturas(facturas.map((f) => (f.id === facturaId ? { ...f, pagos: f.pagos.filter((p) => p.id !== pagoId) } : f)));
+    },
+    [facturas, guardarFacturas],
+  );
+
+  const marcarEnviado = useCallback(
+    (doc: "cotizacion" | "factura", id: string) => {
+      if (doc === "cotizacion") {
+        const c = cotizaciones.find((x) => x.id === id);
+        if (c && c.estado === "Borrador" && !c.anulada) guardarCotizaciones(cotizaciones.map((x) => (x.id === id ? { ...x, estado: "Enviada" } : x)));
+      } else {
+        const f = facturas.find((x) => x.id === id);
+        if (f && !f.emitida && !f.anulada) guardarFacturas(facturas.map((x) => (x.id === id ? { ...x, emitida: true } : x)));
+      }
+    },
+    [cotizaciones, facturas, guardarCotizaciones, guardarFacturas],
+  );
+
+  // ---------- Respaldo ----------
   const exportarRespaldo = useCallback(
     (): Respaldo => ({
       app: "cotizador-pro",
-      version: 1,
+      version: VERSION_DATOS,
       exportadoEl: new Date().toISOString(),
       negocio,
       tipos,
       preciosEditados,
       cotizaciones,
+      facturas,
       contador: contador.current,
       contadorFac: contadorFac.current,
       contadorRec: contadorRec.current,
       borrador: leer<Borrador | null>(CLAVES.borrador, null),
     }),
-    [negocio, tipos, preciosEditados, cotizaciones],
+    [negocio, tipos, preciosEditados, cotizaciones, facturas],
   );
 
   const importarRespaldo = useCallback(
     (r: Respaldo) => {
-      const tiposNuevos = r.tipos.map(normalizarTipo);
+      const servicios = prepararServicios(r.tipos);
       const ok = [
         escribir(CLAVES.negocio, r.negocio),
-        escribir(CLAVES.tipos, tiposNuevos),
+        escribir(CLAVES.tipos, servicios),
         escribir(CLAVES.preciosEditados, r.preciosEditados),
         escribir(CLAVES.cotizaciones, r.cotizaciones),
+        escribir(CLAVES.facturas, r.facturas),
         escribir(CLAVES.contador, r.contador),
         escribir(CLAVES.contadorFac, r.contadorFac),
         escribir(CLAVES.contadorRec, r.contadorRec),
+        escribir(CLAVES.version, VERSION_DATOS),
         r.borrador ? escribir(CLAVES.borrador, r.borrador) : true,
       ].every(Boolean);
       setNegocio(r.negocio);
-      setTipos(tiposNuevos);
+      setTipos(servicios);
       setPreciosEditados(r.preciosEditados);
       setCotizaciones(r.cotizaciones);
+      setFacturas(r.facturas);
       contador.current = r.contador;
       contadorFac.current = r.contadorFac;
       contadorRec.current = r.contadorRec;
+      setContadores({ cot: r.contador, fac: r.contadorFac });
       avisar(ok ? "Respaldo importado" : ERROR_GUARDAR, ok ? "ok" : "error");
     },
     [avisar],
   );
 
   const negocioListo = !!negocio && negocio.nombre.trim() !== "" && negocio.whatsapp.trim() !== "";
+
+  const proximos = useMemo(() => {
+    const num = numeracionDe(negocio);
+    return {
+      cot: numeroDocumento(limpiarPrefijo(num.prefijoCot, "COT"), siguienteNumero(contadores.cot, num.inicioCot)),
+      fac: numeroDocumento(limpiarPrefijo(num.prefijoFac, "FAC"), siguienteNumero(contadores.fac, num.inicioFac)),
+    };
+  }, [negocio, contadores]);
 
   const valor = useMemo<Ctx>(
     () => ({
@@ -269,15 +434,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       tipos,
       preciosEditados,
       cotizaciones,
+      facturas,
+      respaldoPrevio,
       guardarNegocio,
       guardarTipos,
       agregarOficio,
       crearCotizacion,
       actualizarCotizacion,
-      borrarCotizacion,
+      anularCotizacion,
       facturar,
+      actualizarFactura,
+      emitirFactura,
+      anularFactura,
       registrarPago,
       borrarPago,
+      marcarEnviado,
+      proximos,
       exportarRespaldo,
       importarRespaldo,
       aviso,
@@ -290,15 +462,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       tipos,
       preciosEditados,
       cotizaciones,
+      facturas,
+      respaldoPrevio,
       guardarNegocio,
       guardarTipos,
       agregarOficio,
       crearCotizacion,
       actualizarCotizacion,
-      borrarCotizacion,
+      anularCotizacion,
       facturar,
+      actualizarFactura,
+      emitirFactura,
+      anularFactura,
       registrarPago,
       borrarPago,
+      marcarEnviado,
+      proximos,
       exportarRespaldo,
       importarRespaldo,
       aviso,

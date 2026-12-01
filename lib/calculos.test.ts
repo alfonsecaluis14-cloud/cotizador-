@@ -7,8 +7,12 @@ import {
   formatoDinero,
   materialDe,
   normalizarTipo,
+  estadoCotizacion,
+  estadoFactura,
+  limpiarPrefijo,
   numeroCotizacion,
   numeroDocumento,
+  siguienteNumero,
   textoMedida,
   textoPiezas,
 } from "./calculos";
@@ -66,7 +70,7 @@ describe("calcularPartida", () => {
   });
   it("campos vacíos dan cero sin romperse", () => {
     const r = calcularPartida(partida(techo, {}));
-    expect(r).toEqual({ cantidad: 0, piezas: 0, nombreMaterial: "planchas", materiales: 0, manoObra: 0, subtotal: 0 });
+    expect(r).toMatchObject({ cantidad: 0, piezas: 0, nombreMaterial: "planchas", materiales: 0, manoObra: 0, subtotal: 0, trabajo: 0 });
   });
 });
 
@@ -92,7 +96,12 @@ describe("otros oficios", () => {
     expect(r.piezas).toBeNull();
     expect(textoMedida(p)).toBe("6 unidades");
   });
-  it("convierte los precios guardados con el formato viejo", () => {
+  it("convierte los precios guardados con el formato viejo, sin cambiar el precio", () => {
+    const n = normalizarTipo(techo);
+    expect(n.precio).toBe(845); // 350 + 450 × 1.10
+    expect(n.desglose).toEqual({ manoObra: 350, materiales: 495 });
+    expect(n).not.toHaveProperty("manoObra");
+    expect(calcularPartida(partida(n, { largo: "4.5", ancho: "3.8" })).subtotal).toBeCloseTo(calcularPartida(partida(techo, { largo: "4.5", ancho: "3.8" })).subtotal);
     expect(normalizarTipo(techo).material).toEqual({ nombre: "planchas", cubre: 2.97, capas: 1 });
     expect(normalizarTipo(division).material).toEqual({ nombre: "planchas", cubre: 2.97, capas: 2 });
     expect(normalizarTipo(cornisa).material).toBeNull();
@@ -159,5 +168,102 @@ describe("formatos", () => {
   });
   it("texto de medida", () => {
     expect(textoMedida(partida(techo, { largo: "4.5", ancho: "3.8" }))).toBe("4.5 × 3.8 m = 17.1 m²");
+  });
+});
+
+describe("servicios v2: precio todo incluido, adicionales y ajustes", () => {
+  const techoV2: TipoTrabajo = {
+    id: "t2", nombre: "Techo de Sheetrock", unidad: "m2", precio: 850, desglose: null, desperdicioPct: 10,
+    adicionales: [
+      { id: "pin", nombre: "Pintura", unidad: "m2", precio: 150 },
+      { id: "led", nombre: "Luces LED empotradas", unidad: "und", precio: 1200 },
+      { id: "cor", nombre: "Cornisa", unidad: "ml", precio: 350 },
+    ],
+  };
+  const base = (datos: Partial<Partida>) => partida(techoV2, { largo: "4", ancho: "5", ...datos }); // 20 m²
+
+  it("precio por paquete, sin desglose", () => {
+    const r = calcularPartida(base({}));
+    expect(r.trabajo).toBe(17000);
+    expect(r.desglosable).toBe(false);
+    expect(r.subtotal).toBe(17000);
+  });
+  it("adicional por m² usa los m² de la partida", () => {
+    const r = calcularPartida(base({ adicionales: [{ id: "pin", nombre: "Pintura", unidad: "m2", precio: 150, usarMedida: true, cantidad: "" }] }));
+    expect(r.adicionales[0]).toMatchObject({ cantidad: 20, subtotal: 3000 });
+    expect(r.subtotal).toBe(20000);
+  });
+  it("adicional por unidad pide la cantidad", () => {
+    const r = calcularPartida(base({ adicionales: [{ id: "led", nombre: "Luces LED", unidad: "und", precio: 1200, usarMedida: false, cantidad: "6" }] }));
+    expect(r.adicionales[0].subtotal).toBe(7200);
+    expect(r.subtotal).toBe(24200);
+  });
+  it("adicional por metro lineal en partida de m² pide los metros", () => {
+    const r = calcularPartida(base({ adicionales: [{ id: "cor", nombre: "Cornisa", unidad: "ml", precio: 350, usarMedida: true, cantidad: "18" }] }));
+    expect(r.adicionales[0].cantidad).toBe(18); // no puede usar m² como metros
+    expect(r.adicionales[0].subtotal).toBe(6300);
+  });
+  it("precio ajustado a mano solo en esta partida", () => {
+    const r = calcularPartida(base({ precioUnitario: "800" }));
+    expect(r.ajustado).toBe(true);
+    expect(r.trabajo).toBe(16000);
+    expect(techoV2.precio).toBe(850);
+    expect(calcularPartida(base({ precioUnitario: "" })).ajustado).toBe(false);
+  });
+  it("desglose opcional se reparte también con precio ajustado", () => {
+    const conDesglose: TipoTrabajo = { ...techoV2, desglose: { manoObra: 350, materiales: 500 } };
+    const r = calcularPartida(partida(conDesglose, { modo: "directo", m2: "10", precioUnitario: "1700" }));
+    expect(r.trabajo).toBe(17000);
+    expect(r.materiales).toBe(10000); // 500/850 de 17,000
+    expect(r.manoObra).toBe(7000);
+  });
+  it("por día y precio global", () => {
+    const dia: TipoTrabajo = { id: "d", nombre: "Ayudante", unidad: "dia", precio: 2000, desperdicioPct: 0 };
+    const glob: TipoTrabajo = { id: "g", nombre: "Revisión eléctrica", unidad: "global", precio: 3500, desperdicioPct: 0 };
+    expect(calcularPartida(partida(dia, { unidades: "3" })).subtotal).toBe(6000);
+    expect(textoMedida(partida(dia, { unidades: "3" }))).toBe("3 días");
+    expect(calcularPartida(partida(glob, {})).subtotal).toBe(3500); // global sin cantidad = 1
+    expect(textoMedida(partida(glob, {}))).toBe("Global");
+  });
+  it("partida libre con precio a mano", () => {
+    const libre: Partida = { ...partida({ id: "libre", nombre: "Mover escombros", unidad: "global", desperdicioPct: 0 }, {}), libre: true, precioUnitario: "2500" };
+    expect(calcularPartida(libre).subtotal).toBe(2500);
+  });
+  it("totales con adicionales, descuento, ITBIS y anticipo", () => {
+    const p = base({ adicionales: [{ id: "pin", nombre: "Pintura", unidad: "m2", precio: 150, usarMedida: true, cantidad: "" }] }); // 20,000
+    const t = calcularTotales([p], { ...sinExtras, descuentoTipo: "pct", descuentoValor: "10" }, { itbisActivo: true, itbisPct: 18, anticipoPct: 50 });
+    expect(t.descuento).toBe(2000);
+    expect(t.itbis).toBe(3240);
+    expect(t.total).toBe(21240);
+    expect(t.anticipo).toBe(10620);
+    expect(calcularCobro(t.total, [{ monto: 10620 }, { monto: 5000 }])).toEqual({ total: 21240, pagado: 15620, pendiente: 5620, pagada: false });
+  });
+});
+
+describe("numeración y estados", () => {
+  it("nunca repite y respeta el número inicial", () => {
+    expect(siguienteNumero(0, 1)).toBe(1);
+    expect(siguienteNumero(12, 1)).toBe(13);
+    expect(siguienteNumero(3, 150)).toBe(150); // venía numerando a mano
+    expect(siguienteNumero(200, 150)).toBe(201); // bajar el inicio no reusa números
+    expect(numeroDocumento(limpiarPrefijo("cot ", "COT"), 7)).toBe("COT-0007");
+    expect(limpiarPrefijo("", "FAC")).toBe("FAC");
+    expect(limpiarPrefijo("fact-a", "FAC")).toBe("FACTA");
+  });
+  const cfg2 = { moneda: "RD$" as const, itbisActivo: false, itbisPct: 18, anticipoPct: 50, validezDias: 15, condiciones: "" };
+  it("cotización vencida y anulada", () => {
+    const c = { estado: "Enviada" as const, fecha: "2026-11-01T12:00:00Z", config: cfg2 };
+    expect(estadoCotizacion(c, new Date("2026-11-10T12:00:00Z"))).toBe("Enviada");
+    expect(estadoCotizacion(c, new Date("2026-11-20T12:00:00Z"))).toBe("Vencida");
+    expect(estadoCotizacion({ ...c, estado: "Aprobada" }, new Date("2026-12-20T12:00:00Z"))).toBe("Aprobada");
+    expect(estadoCotizacion({ ...c, anulada: "2026-11-02" })).toBe("Anulada");
+  });
+  it("estados de la factura", () => {
+    const f = { emitida: true, pagos: [] as { monto: number }[], partidas: [partida(cornisa, { metros: "10" })], extras: sinExtras, config: cfg2 }; // 3,500
+    expect(estadoFactura({ ...f, emitida: false } as never)).toBe("Borrador");
+    expect(estadoFactura(f as never)).toBe("Pendiente");
+    expect(estadoFactura({ ...f, pagos: [{ monto: 1000 }] } as never)).toBe("Abonada");
+    expect(estadoFactura({ ...f, pagos: [{ monto: 3500 }] } as never)).toBe("Pagada");
+    expect(estadoFactura({ ...f, anulada: "x" } as never)).toBe("Anulada");
   });
 });

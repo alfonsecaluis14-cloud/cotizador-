@@ -4,20 +4,21 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { EstadoSelector } from "@/components/EstadoSelector";
+import { CabeceraDocumento, DetalleDocumento } from "@/components/DetalleDocumento";
+import { EstadoSelector, EtiquetaEstado } from "@/components/EstadoSelector";
+import { ListaFerreteria } from "@/components/ListaFerreteria";
 import { useAcciones } from "@/components/useAcciones";
 import { Boton, Dialogo, ICONOS, Icono, Tarjeta } from "@/components/ui";
-import { FacturaPanel } from "@/components/FacturaPanel";
-import { aNumero, calcularPartida, calcularTotales, formatoDinero, formatoFecha, formatoNumero, sumarDias, textoMedida, textoPiezas } from "@/lib/calculos";
+import { calcularTotales, estadoCotizacion, estadoFactura, formatoDinero, formatoFecha, sumarDias } from "@/lib/calculos";
 
 function Detalle() {
   const params = useSearchParams();
   const id = params.get("id");
   const nueva = params.get("nueva") === "1";
   const router = useRouter();
-  const { cotizaciones, actualizarCotizacion, borrarCotizacion, avisar } = useApp();
+  const { cotizaciones, facturas, actualizarCotizacion, anularCotizacion, facturar, avisar } = useApp();
   const { enviar, descargar, duplicar } = useAcciones();
-  const [confirmarBorrar, setConfirmarBorrar] = useState(false);
+  const [confirmarAnular, setConfirmarAnular] = useState(false);
   const c = cotizaciones.find((x) => x.id === id);
 
   if (!c) {
@@ -31,33 +32,29 @@ function Detalle() {
     );
   }
 
-  const m = c.config.moneda;
-  const d = (n: number) => formatoDinero(n, m);
+  const d = (n: number) => formatoDinero(n, c.config.moneda);
   const t = calcularTotales(c.partidas, c.extras, c.config);
+  const estado = estadoCotizacion(c);
+  const factura = c.facturaId ? facturas.find((f) => f.id === c.facturaId) : undefined;
+  const facturaActiva = factura && !factura.anulada ? factura : undefined;
+  const editable = !c.anulada && !facturaActiva;
 
   return (
     <main className="pb-24">
-      <header className="flex items-center gap-2 px-2 pb-2 pt-4">
-        <Link href="/historial" aria-label="Volver al historial" className="flex h-12 w-12 items-center justify-center rounded-xl text-slate-600 active:bg-slate-100">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </Link>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold tracking-tight">
-            {c.numero}
-            {c.factura && <span className="ml-2 align-middle text-sm font-bold text-primario">→ {c.factura.numero}</span>}
-          </h1>
-          <p className="truncate text-[15px] text-slate-500">
-            {formatoFecha(c.fecha)} · vence {formatoFecha(sumarDias(c.fecha, c.config.validezDias))}
-          </p>
-        </div>
-      </header>
+      <CabeceraDocumento numero={c.numero} subtitulo={`${formatoFecha(c.fecha)} · vence ${formatoFecha(sumarDias(c.fecha, c.config.validezDias))}`}>
+        <EtiquetaEstado estado={estado} />
+      </CabeceraDocumento>
 
-      {nueva && (
+      {c.anulada && (
+        <div className="mx-4 mb-4 rounded-2xl bg-slate-800 p-4 text-[15px] text-white">
+          <p className="font-bold">Cotización anulada el {formatoFecha(c.anulada)}</p>
+          <p className="text-slate-300">Queda en tu historial y su número no se vuelve a usar.</p>
+        </div>
+      )}
+      {nueva && !c.anulada && (
         <div className="mx-4 mb-4 rounded-2xl bg-green-50 p-4 text-[15px] text-green-800">
-          <p className="font-bold">¡Cotización lista!</p>
-          <p>Mándala por WhatsApp ahora. Queda guardada en tu historial.</p>
+          <p className="font-bold">¡Cotización guardada!</p>
+          <p>Mándala por WhatsApp. Al enviarla pasa de Borrador a Enviada.</p>
         </div>
       )}
 
@@ -66,110 +63,104 @@ function Detalle() {
         <p className="text-3xl font-extrabold text-slate-900">{d(t.total)}</p>
         {t.anticipo > 0 && <p className="text-[15px] text-slate-600">Anticipo {d(t.anticipo)}</p>}
         <div className="mt-4 flex flex-col gap-2">
-          <Boton variante={c.factura ? "secundario" : "whatsapp"} onClick={() => enviar(c)}>
+          <Boton variante={facturaActiva || c.anulada ? "secundario" : "whatsapp"} onClick={() => enviar(c)}>
             <Icono d={ICONOS.whatsapp} />
-            {c.factura ? "Enviar cotización" : "Enviar por WhatsApp"}
+            {c.anulada ? "Enviar (anulada)" : "Enviar por WhatsApp"}
           </Boton>
           <Boton variante="secundario" onClick={() => descargar(c)}>
             <Icono d={ICONOS.descargar} />
-            {c.factura ? "Descargar cotización" : "Solo descargar PDF"}
+            Descargar PDF
           </Boton>
         </div>
       </Tarjeta>
 
-      <Tarjeta titulo="Estado">
-        <EstadoSelector
-          valor={c.estado}
-          onCambio={(estado) => {
-            actualizarCotizacion(c.id, { estado });
-            avisar(`Marcada como ${estado.toLowerCase()}`);
-          }}
-        />
-      </Tarjeta>
+      {!c.anulada && (
+        <Tarjeta titulo="Estado">
+          <EstadoSelector
+            valor={c.estado}
+            onCambio={(e) => {
+              actualizarCotizacion(c.id, { estado: e });
+              avisar(`Marcada como ${e.toLowerCase()}`);
+            }}
+          />
+          {estado === "Vencida" && <p className="mt-2 text-sm text-amber-700">Pasó su fecha de validez. Si el cliente la acepta igual, márcala como Aprobada.</p>}
+        </Tarjeta>
+      )}
 
-      {(c.estado !== "Rechazada" || c.factura) && <FacturaPanel c={c} />}
-
-      <Tarjeta titulo="Cliente">
-        <p className="text-lg font-semibold">{c.cliente.nombre}</p>
-        {c.cliente.telefono && <p className="text-[15px] text-slate-600">{c.cliente.telefono}</p>}
-        {c.cliente.direccion && <p className="text-[15px] text-slate-600">{c.cliente.direccion}</p>}
-        {c.cliente.nota && <p className="mt-1 text-[15px] italic text-slate-500">{c.cliente.nota}</p>}
-      </Tarjeta>
-
-      <Tarjeta titulo="Detalle">
-        <ul className="divide-y divide-slate-100">
-          {c.partidas.map((p) => {
-            const r = calcularPartida(p);
-            return (
-              <li key={p.id} className="py-2">
-                <div className="flex justify-between gap-3">
-                  <span className="font-semibold">{p.descripcion || p.tipo.nombre}</span>
-                  <span className="shrink-0 font-semibold">{d(r.subtotal)}</span>
-                </div>
-                <p className="text-sm text-slate-500">
-                  {p.tipo.nombre} · {textoMedida(p)}
-                  {r.piezas !== null && ` · ${textoPiezas(r)}`}
-                </p>
-              </li>
-            );
-          })}
-          {aNumero(c.extras.transporte) > 0 && (
-            <li className="flex justify-between py-2">
-              <span>Transporte</span>
-              <span>{d(aNumero(c.extras.transporte))}</span>
-            </li>
-          )}
-          {c.extras.otros
-            .filter((o) => aNumero(o.monto) > 0)
-            .map((o) => (
-              <li key={o.id} className="flex justify-between gap-3 py-2">
-                <span>{o.descripcion || "Otro cargo"}</span>
-                <span className="shrink-0">{d(aNumero(o.monto))}</span>
-              </li>
-            ))}
-        </ul>
-        <dl className="mt-2 grid grid-cols-2 gap-y-1 border-t border-slate-200 pt-2 text-[15px]">
-          <dt className="text-slate-500">Subtotal</dt>
-          <dd className="text-right">{d(t.subtotal)}</dd>
-          {t.descuento > 0 && (
+      {!c.anulada && (
+        <Tarjeta titulo="Factura">
+          {facturaActiva ? (
+            <Link href={`/factura?id=${encodeURIComponent(facturaActiva.id)}`} className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 active:bg-slate-50">
+              <span>
+                <span className="block font-bold">Factura {facturaActiva.numero}</span>
+                <span className="text-sm text-slate-500">Toca para verla, cobrar y mandar recibos</span>
+              </span>
+              <EtiquetaEstado estado={estadoFactura(facturaActiva)} />
+            </Link>
+          ) : c.estado === "Aprobada" ? (
             <>
-              <dt className="text-slate-500">Descuento</dt>
-              <dd className="text-right">- {d(t.descuento)}</dd>
+              <p className="mb-3 text-[15px] text-slate-600">El cliente aprobó. Conviértela en factura con las mismas partidas; la puedes ajustar antes de emitirla.</p>
+              <Boton
+                className="w-full"
+                onClick={() => {
+                  const f = facturar(c.id);
+                  if (f) {
+                    avisar(`Factura ${f.numero} creada`);
+                    router.push(`/factura?id=${encodeURIComponent(f.id)}&nueva=1`);
+                  }
+                }}
+              >
+                Convertir en factura
+              </Boton>
+              {factura?.anulada && <p className="mt-2 text-sm text-slate-500">La factura {factura.numero} fue anulada; se creará una nueva con otro número.</p>}
             </>
+          ) : (
+            <p className="text-[15px] text-slate-600">Cuando el cliente la apruebe, márcala como <b>Aprobada</b> arriba y aquí te sale el botón para convertirla en factura.</p>
           )}
-          {c.config.itbisActivo && (
-            <>
-              <dt className="text-slate-500">ITBIS ({formatoNumero(c.config.itbisPct)}%)</dt>
-              <dd className="text-right">{d(t.itbis)}</dd>
-            </>
-          )}
-          <dt className="font-bold">Total</dt>
-          <dd className="text-right font-bold">{d(t.total)}</dd>
-        </dl>
-      </Tarjeta>
+        </Tarjeta>
+      )}
 
-      <div className="mx-4 flex gap-2">
-        <Boton variante="secundario" className="flex-1" onClick={() => duplicar(c)}>
+      <div className="mx-4 mb-4">
+        <ListaFerreteria doc={c} />
+      </div>
+
+      <DetalleDocumento d={c} />
+
+      <div className="mx-4 grid grid-cols-2 gap-2">
+        {editable && (
+          <Link href={`/?editar=${encodeURIComponent(c.id)}&doc=cotizacion`} className="col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 font-bold text-slate-800">
+            <Icono d={ICONOS.lapiz} />
+            Editar cotización
+          </Link>
+        )}
+        <Boton variante="secundario" onClick={() => duplicar(c)}>
           <Icono d={ICONOS.copiar} />
           Duplicar
         </Boton>
-        <Boton variante="secundario" className="flex-1 !text-red-600" onClick={() => setConfirmarBorrar(true)}>
-          <Icono d={ICONOS.basura} />
-          Borrar
-        </Boton>
+        {!c.anulada && (
+          <Boton variante="secundario" className="!text-red-600" onClick={() => setConfirmarAnular(true)}>
+            <Icono d={ICONOS.basura} />
+            Anular
+          </Boton>
+        )}
       </div>
 
       <Dialogo
-        abierto={confirmarBorrar}
-        titulo={`¿Borrar ${c.numero}?`}
-        mensaje={`La cotización de ${c.cliente.nombre}${c.factura ? `, su factura ${c.factura.numero} y sus pagos` : ""} se borra para siempre.`}
-        textoConfirmar="Sí, borrar"
+        abierto={confirmarAnular}
+        titulo={`¿Anular ${c.numero}?`}
+        mensaje={
+          <>
+            La cotización de {c.cliente.nombre} queda en tu historial marcada como <b>anulada</b>, y su número no se vuelve a usar.
+            {facturaActiva ? ` Su factura ${facturaActiva.numero} no se anula: anúlala aparte si hace falta.` : ""}
+          </>
+        }
+        textoConfirmar="Sí, anular"
         peligro
-        onCancelar={() => setConfirmarBorrar(false)}
+        onCancelar={() => setConfirmarAnular(false)}
         onConfirmar={() => {
-          borrarCotizacion(c.id);
-          avisar(`${c.numero} borrada`);
-          router.replace("/historial");
+          anularCotizacion(c.id);
+          setConfirmarAnular(false);
+          avisar(`${c.numero} anulada`);
         }}
       />
     </main>

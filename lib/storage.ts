@@ -1,14 +1,19 @@
-import type { Borrador, Cotizacion, Negocio, TipoTrabajo } from "./tipos";
+import { mayorNumeroUsado, migrarDocumentos, migrarServicios, VERSION_DATOS } from "./migracion";
+import type { Borrador, Cotizacion, Factura, Negocio, TipoTrabajo } from "./tipos";
 
 export const CLAVES = {
   negocio: "cp_negocio",
-  tipos: "cp_tipos",
+  tipos: "cp_tipos", // catálogo de servicios
   preciosEditados: "cp_precios_editados",
   cotizaciones: "cp_cotizaciones",
-  contador: "cp_contador",
+  facturas: "cp_facturas",
+  contador: "cp_contador", // último número de cotización usado
   contadorFac: "cp_contador_fac",
   contadorRec: "cp_contador_rec",
   borrador: "cp_borrador",
+  version: "cp_version",
+  /** Copia de todo tal como estaba antes de actualizar los datos a la versión 2. */
+  respaldoAntesV2: "cp_respaldo_antes_v2",
 } as const;
 
 export function leer<T>(clave: string, porDefecto: T): T {
@@ -41,49 +46,53 @@ export function borrar(clave: string): void {
   }
 }
 
+/** Lee el valor crudo (texto) de una clave, sin interpretarlo. */
+export function leerCrudo(clave: string): string | null {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage.getItem(clave);
+  } catch {
+    return null;
+  }
+}
+
 export interface Respaldo {
   app: "cotizador-pro";
-  version: 1;
+  version: number;
   exportadoEl: string;
   negocio: Negocio | null;
   tipos: TipoTrabajo[];
   preciosEditados: boolean;
   cotizaciones: Cotizacion[];
+  facturas: Factura[];
   contador: number;
   contadorFac: number;
   contadorRec: number;
   borrador: Borrador | null;
 }
 
-/** Número más alto ya usado con ese prefijo (FAC-0007 → 7), para no repetir números. */
-function mayorNumero(cotizaciones: Cotizacion[], prefijo: "FAC" | "REC"): number {
-  let max = 0;
-  for (const c of cotizaciones) {
-    const nums = prefijo === "FAC" ? [c.factura?.numero] : (c.factura?.pagos ?? []).map((p) => p.recibo);
-    for (const n of nums) {
-      const v = Number(String(n ?? "").split("-")[1]);
-      if (Number.isFinite(v) && v > max) max = v;
-    }
-  }
-  return max;
-}
-
-export function validarRespaldo(datos: unknown): Respaldo | null {
+/**
+ * Valida un respaldo de cualquier versión y lo pasa al formato actual
+ * (servicios v2 y facturas como documentos propios).
+ */
+export function validarRespaldo(datos: unknown, nuevoId: () => string): Respaldo | null {
   if (!datos || typeof datos !== "object") return null;
   const r = datos as Partial<Respaldo>;
   if (r.app !== "cotizador-pro") return null;
   if (!Array.isArray(r.tipos) || !Array.isArray(r.cotizaciones)) return null;
+  const { cotizaciones, facturas } = migrarDocumentos(r.cotizaciones, Array.isArray(r.facturas) ? r.facturas : [], nuevoId);
+  const recibos = facturas.flatMap((f) => f.pagos.map((p) => p.recibo));
   return {
     app: "cotizador-pro",
-    version: 1,
+    version: VERSION_DATOS,
     exportadoEl: String(r.exportadoEl ?? ""),
     negocio: r.negocio ?? null,
-    tipos: r.tipos,
+    tipos: migrarServicios(r.tipos),
     preciosEditados: Boolean(r.preciosEditados),
-    cotizaciones: r.cotizaciones,
-    contador: Number(r.contador) || r.cotizaciones.length,
-    contadorFac: Math.max(Number(r.contadorFac) || 0, mayorNumero(r.cotizaciones, "FAC")),
-    contadorRec: Math.max(Number(r.contadorRec) || 0, mayorNumero(r.cotizaciones, "REC")),
+    cotizaciones,
+    facturas,
+    contador: Math.max(Number(r.contador) || 0, mayorNumeroUsado(cotizaciones.map((c) => c.numero))),
+    contadorFac: Math.max(Number(r.contadorFac) || 0, mayorNumeroUsado(facturas.map((f) => f.numero))),
+    contadorRec: Math.max(Number(r.contadorRec) || 0, mayorNumeroUsado(recibos)),
     borrador: r.borrador ?? null,
   };
 }

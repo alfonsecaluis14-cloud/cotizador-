@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { tiposPorDefecto, NEGOCIO_VACIO, borradorVacio } from "@/lib/defaults";
-import { generarPdf } from "@/lib/pdf";
-import type { Cotizacion, Negocio, Partida } from "@/lib/tipos";
+import { generarPdf, type QueGenerar } from "@/lib/pdf";
+import type { Cotizacion, Factura, Negocio, Partida } from "@/lib/tipos";
 
 const png = "data:image/png;base64," + readFileSync("public/icons/icon-192.png").toString("base64");
 const tipos = tiposPorDefecto();
@@ -44,43 +44,51 @@ describe("PDF en casos difíciles", () => {
   }
 });
 
-describe("factura y recibo (sin valor fiscal)", async () => {
+describe("factura, recibo, adicionales, NCF y anulada", async () => {
   const { tiposDeOficio } = await import("@/lib/oficios");
-  const pintura = tiposDeOficio("pintura");
+  const sheetrock = tiposDeOficio("sheetrock");
   const electricidad = tiposDeOficio("electricidad");
+  const techo = sheetrock[0];
+  const [pintura, led] = techo.adicionales!;
   const base = cotizacion(1);
-  const c: Cotizacion = {
-    ...base,
-    total: 18500,
-    partidas: [
-      { id: "a", tipo: pintura[0], descripcion: "Sala", modo: "medidas", m2: "", largo: "5", ancho: "4", metros: "", unidades: "" },
-      { id: "b", tipo: electricidad[0], descripcion: "Cocina", modo: "medidas", m2: "", largo: "", ancho: "", metros: "", unidades: "3" },
-    ],
-    factura: {
-      numero: "FAC-0004",
-      fecha: "2026-12-02T12:00:00Z",
-      pagos: [
-        { id: "p1", recibo: "REC-0007", fecha: "2026-12-02T12:00:00Z", monto: 9000, nota: "Anticipo" },
-        { id: "p2", recibo: "REC-0008", fecha: "2026-12-05T12:00:00Z", monto: 9500, nota: "Balance final" },
+  const partidas: Partida[] = [
+    {
+      id: "a", tipo: techo, descripcion: "Techo sala, incluye pintura blanca", modo: "medidas", m2: "", largo: "5", ancho: "4", metros: "", unidades: "",
+      adicionales: [
+        { id: pintura.id, nombre: pintura.nombre, unidad: pintura.unidad, precio: pintura.precio, usarMedida: true, cantidad: "" },
+        { id: led.id, nombre: led.nombre, unidad: led.unidad, precio: led.precio, usarMedida: false, cantidad: "6" },
       ],
     },
+    { id: "b", tipo: electricidad[0], descripcion: "Cocina", modo: "medidas", m2: "", largo: "", ancho: "", metros: "", unidades: "3", precioUnitario: "2500" },
+    { id: "c", libre: true, tipo: { id: "libre", nombre: "Bote de escombros", unidad: "global", desperdicioPct: 0 }, descripcion: "", modo: "medidas", m2: "", largo: "", ancho: "", metros: "", precioUnitario: "3000" },
+  ];
+  const cot: Cotizacion = { ...base, partidas, incluirMateriales: true, cliente: { ...base.cliente, rnc: "131-00000-1" } };
+  const fac: Factura = {
+    ...cot, doc: "factura", id: "f", numero: "FAC-0004", fecha: "2026-12-02T12:00:00Z", cotizacionId: "x", cotizacionNumero: "COT-0012", emitida: true, ncf: "",
+    pagos: [
+      { id: "p1", recibo: "REC-0007", fecha: "2026-12-02T12:00:00Z", monto: 9000, nota: "Anticipo", metodo: "Transferencia" },
+      { id: "p2", recibo: "REC-0008", fecha: "2026-12-05T12:00:00Z", monto: 5000, nota: "Abono", metodo: "Efectivo" },
+    ],
   };
   const negocio: Negocio = { ...NEGOCIO_VACIO, nombre: "Remodelaciones Pérez", whatsapp: "809-555-0000", rnc: "001-1234567-8" };
 
-  for (const [nombre, d] of [
-    ["cotizacion-oficios", { tipo: "cotizacion" }],
-    ["factura", { tipo: "factura" }],
-    ["recibo-1", { tipo: "recibo", pagoId: "p1" }],
-    ["recibo-2", { tipo: "recibo", pagoId: "p2" }],
-  ] as const) {
+  const casos: [string, Cotizacion | Factura, QueGenerar][] = [
+    ["cotizacion-adicionales", cot, { tipo: "documento" }],
+    ["cotizacion-anulada", { ...cot, anulada: "2026-12-03T12:00:00Z" }, { tipo: "documento" }],
+    ["factura-sin-ncf", fac, { tipo: "documento" }],
+    ["factura-con-ncf", { ...fac, ncf: "B0100000001" }, { tipo: "documento" }],
+    ["recibo-1", fac, { tipo: "recibo", pagoId: "p1" }],
+    ["recibo-2", fac, { tipo: "recibo", pagoId: "p2" }],
+  ];
+  for (const [nombre, d, q] of casos) {
     it(nombre, async () => {
-      const bytes = Buffer.from(await generarPdf(c, negocio, d).arrayBuffer());
+      const bytes = Buffer.from(await generarPdf(d, negocio, q).arrayBuffer());
       expect(bytes.subarray(0, 4).toString()).toBe("%PDF");
       if (salida) writeFileSync(`${salida}/${nombre}.pdf`, bytes);
     });
   }
 
-  it("no deja hacer factura de una cotización sin factura", () => {
-    expect(() => generarPdf({ ...c, factura: undefined }, negocio, { tipo: "factura" })).toThrow();
+  it("la cotización no tiene recibos", () => {
+    expect(() => generarPdf(cot, negocio, { tipo: "recibo", pagoId: "p1" })).toThrow();
   });
 });

@@ -111,13 +111,13 @@ function idYoutube(url: string): string | null {
 }
 
 const CAPTURAS = [
-  { src: "/venta/app-partidas.webp", t: "Calcula mientras escribes", d: "Medidas, material (planchas, galones, cajas…), mano de obra y total." },
+  { src: "/venta/app-partidas.webp", t: "Cotiza con adicionales", d: "Escoges el servicio, pones la medida y marcas los adicionales: pintura, luces LED, cornisa…" },
   { src: "/venta/app-factura.webp", t: "De cotización a factura", d: "Te aprobaron: la conviertes en factura y anotas cada pago con su recibo." },
   { src: "/venta/app-historial.webp", t: "Tu historial", d: "Qué enviaste, qué te aprobaron, qué cobraste y qué te deben." },
 ];
 
 const ANTES_AHORA: [string, string][] = [
-  ["Sacas la cuenta a mano o en la calculadora", "La app calcula medidas, material y total sola"],
+  ["Sacas la cuenta a mano o en la calculadora", "Escoges el servicio, pones la medida y sale el total"],
   ["Mandas el precio en una nota de voz o un mensaje", "Mandas un PDF con tu logo y tus condiciones"],
   ["Vuelves otro día a llevar el precio", "El cliente lo recibe antes de que te vayas"],
   ["Haces la factura a mano o no la haces", "Conviertes la cotización en factura con un toque"],
@@ -125,9 +125,9 @@ const ANTES_AHORA: [string, string][] = [
 ];
 
 const FUNCIONES = [
-  { i: I.regla, t: "Por m², metro lineal o unidad", d: "Largo × ancho para techos, pisos y paredes; metros para molduras y tuberías; unidades para puntos eléctricos, puertas o inodoros." },
-  { i: I.dinero, t: "Con tus precios", d: "Escoge tus oficios y te carga sus trabajos de ejemplo. Pones tu mano de obra y tus materiales, y agregas los trabajos que quieras." },
-  { i: I.pdf, t: "Facturas y recibos", d: "Conviertes la cotización aprobada en factura, anotas el anticipo y los abonos, y mandas el recibo de cada pago por WhatsApp. Sin valor fiscal." },
+  { i: I.regla, t: "Cobra como cobras tú", d: "Por m² (largo × ancho), metro lineal, unidad, día o precio global. Y si algo no está en tu lista, lo escribes a mano en la cotización." },
+  { i: I.dinero, t: "Tu catálogo de servicios", d: "Precio todo incluido (o separado en materiales y mano de obra si quieres), descripción para el PDF y adicionales con su propio precio. Trae ejemplos de varios oficios." },
+  { i: I.pdf, t: "Facturas y recibos", d: "La cotización aprobada se convierte en factura con su número. Anotas anticipo y abonos (efectivo o transferencia) y mandas el recibo de cada pago por WhatsApp." },
   { i: I.marca, t: "Tu logo y tu marca", d: "El PDF sale con tu logo, tu nombre, tu WhatsApp, número de cotización, fecha de vencimiento y tus condiciones." },
   { i: I.capas, t: "ITBIS, anticipo y descuentos", d: "RD$ o US$. ITBIS si lo cobras, anticipo para empezar, transporte, otros cargos y descuento en monto o %." },
   { i: I.historial, t: "Historial y cobros", d: "Busca por cliente, marca cuál se aprobó, duplica una para otro cliente y mira lo cobrado del mes y lo que te deben." },
@@ -145,10 +145,10 @@ const PREGUNTAS = [
   { p: "¿Es un pago mensual?", r: `No. Pagas ${PRECIO_DOBLE} una sola vez y lo usas para siempre.` },
   { p: "¿Tengo que descargar algo?", r: "No hace falta tienda de apps. Abres un link y la instalas en tu pantalla de inicio con un toque. Funciona en Android y en iPhone." },
   { p: "¿Necesito internet en la obra?", r: "No. Una vez instalada, abre y cotiza sin internet. Solo necesitas señal para mandar el PDF por WhatsApp." },
-  { p: "¿Para qué oficios sirve?", r: "Sheetrock, pintura, cerámica y porcelanato, plafón PVC, electricidad, plomería, albañilería, impermeabilización, ebanistería, aluminio y herrería. Y puedes crear tus propios trabajos para cualquier otro oficio." },
-  { p: "¿Puedo poner mis propios precios?", r: "Sí. Trae precios de ejemplo para que veas cómo funciona y tú pones los tuyos: por m², metro lineal o unidad, con tu % de desperdicio." },
-  { p: "¿Cómo calcula el material?", r: "Le dices cuánto cubre cada pieza (una plancha 4×8 cubre 2.97 m², un galón unos 30 m² por mano, una caja de cerámica 1.44 m²), le suma tu desperdicio y redondea hacia arriba." },
-  { p: "¿Hace facturas fiscales?", r: "Hace facturas y recibos SIN valor fiscal, para llevar tus cobros y darle comprobante al cliente. No sustituyen la factura electrónica (e-CF) de la DGII: si tu cliente necesita comprobante fiscal, sácalo en un sistema autorizado." },
+  { p: "¿Para qué oficios sirve?", r: "Sheetrock, pintura, cerámica y porcelanato, plafones, electricidad, plomería, albañilería, impermeabilización, ebanistería, aluminio y herrería. Y puedes crear tus propios trabajos para cualquier otro oficio." },
+  { p: "¿Puedo poner mis propios precios?", r: "Sí. Trae servicios de ejemplo marcados “pon tu precio”. Pones el tuyo por m², metro lineal, unidad, día o precio global, y en cada cotización lo puedes ajustar a mano." },
+  { p: "¿Calcula los materiales?", r: "Sí, como herramienta aparte: para Sheetrock te saca planchas, parales, canales, cinta, masilla y tornillos (con tus rendimientos), y te los manda en una lista para la ferretería. No sale en el PDF del cliente a menos que tú quieras." },
+  { p: "¿Las facturas tienen valor fiscal?", r: "La app no es facturación electrónica (e-CF). Si tienes comprobantes autorizados puedes escribir tu NCF en la factura; si no, el PDF dice “Documento sin valor fiscal”. Verifica con tu contador si debes usar factura electrónica." },
   { p: "¿Puedo pasarle mi código a otra persona?", r: "No. Cada código es personal y se queda en tu celular. Si cambias de teléfono, nos escribes y te lo pasamos al nuevo." },
   { p: "¿Cuánto tardo en recibir mi código?", r: "En cuanto confirmamos tu pago te lo mandamos por WhatsApp." },
 ];
@@ -388,7 +388,7 @@ export default function Comprar() {
                   "Facturas y recibos de pago (sin valor fiscal)",
                   "Todos los oficios, con tus propios trabajos",
                   "PDF con tu logo, directo por WhatsApp",
-                  "Tus precios por m², metro lineal o unidad",
+                  "Precios por m², metro lineal, unidad, día o global",
                   "Historial, cobros y lo que te deben",
                   "Respaldo de tus datos",
                   "Ayuda por WhatsApp para empezar",

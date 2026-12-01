@@ -61,3 +61,18 @@ Sale en la activación, en la pantalla de código vencido, en los mensajes de Wh
 También se puede cambiar sin tocar código con variables en Vercel: `NEXT_PUBLIC_PRECIO_USD` y `NEXT_PUBLIC_PRECIO_RD`
 (vacía = no mostrar pesos), y luego Redeploy. La imagen para compartir (`app/comprar/opengraph-image.png`) tiene el
 precio dibujado: hay que regenerarla si cambia.
+
+## Versión 2: cotizador y facturador para maestros constructores
+
+- **Catálogo de servicios** (`components/ServiciosEditor.tsx`, `lib/oficios.ts`): precio por unidad todo incluido
+  (m², metro lineal, unidad, día o global), desglose opcional, descripción para el PDF, **adicionales** con su
+  propio precio, buscador, duplicar, desactivar. Los ejemplos salen marcados "Ejemplo: pon tu precio".
+- **Partidas** (`components/PartidaEditor.tsx`): del catálogo o libres, precio ajustable por cotización,
+  adicionales (los de m² usan los m² de la partida; los de unidad piden la cantidad).
+- **Documentos**: cotización (Borrador, Enviada, Aprobada, Rechazada, Vencida) y factura como documento propio
+  (Borrador editable → emitida; Pendiente, Abonada, Pagada). Nada se borra: se **anula** y el número no se reusa.
+  Prefijo y número inicial en Mi negocio. NCF opcional; sin NCF el PDF dice "Documento sin valor fiscal".
+- **Calculadora de materiales** (`lib/materiales.ts`): lista para la ferretería (Sheetrock: planchas, parales,
+  canales, cinta, masilla, tornillos con rendimientos editables). No sale en el PDF salvo que se pida.
+- **Migración** (`lib/migracion.ts`): al abrir, guarda una copia automática (`cp_respaldo_antes_v2`) y pasa los
+  datos viejos al formato nuevo sin cambiar precios ni números.

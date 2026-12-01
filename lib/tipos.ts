@@ -1,17 +1,49 @@
 export type Moneda = "RD$" | "US$";
-/** m2 = metro cuadrado · ml = metro lineal · und = por unidad (puntos, puertas, piezas…) */
-export type Unidad = "m2" | "ml" | "und";
-export type Estado = "Enviada" | "Aprobada" | "Rechazada";
 
 /**
- * Material que se calcula aparte: planchas, galones, cajas, láminas…
- * Cada pieza cubre `cubre` unidades de trabajo (ej. una plancha 4×8 cubre 2.97 m²).
- * `capas` multiplica: caras de una división, manos de pintura…
+ * Unidad de cobro del servicio:
+ * m2 = metro cuadrado · ml = metro lineal · und = por unidad · dia = por día · global = precio global (una sola vez)
+ */
+export type Unidad = "m2" | "ml" | "und" | "dia" | "global";
+/** Unidades que puede tener un adicional. */
+export type UnidadAdicional = "m2" | "ml" | "und";
+
+export type EstadoCotizacion = "Borrador" | "Enviada" | "Aprobada" | "Rechazada";
+/** Estado que se muestra (incluye los calculados). */
+export type EstadoCotizacionVisible = EstadoCotizacion | "Vencida" | "Anulada";
+export type EstadoFactura = "Borrador" | "Pendiente" | "Abonada" | "Pagada" | "Anulada";
+/** @deprecated nombre viejo */
+export type Estado = EstadoCotizacion;
+
+export type MetodoPago = "Efectivo" | "Transferencia" | "Tarjeta" | "Otro" | "";
+
+/**
+ * Material que se calcula aparte (calculadora opcional, nunca sale en el PDF del cliente
+ * salvo que el maestro lo pida): planchas, galones, cajas, láminas…
+ * Cada pieza cubre `cubre` unidades de trabajo; `capas` multiplica (caras, manos).
  */
 export interface Material {
   nombre: string; // en plural: "planchas", "galones", "cajas"
   cubre: number;
   capas: number;
+}
+
+/** Rendimientos de la calculadora de Sheetrock, por m² de trabajo. El maestro los puede editar. */
+export interface RendimientosSheetrock {
+  m2PorPlancha: number; // plancha 4×8 = 2.97 m²
+  paralesPorM2: number;
+  canalesPorM2: number;
+  cintaMetrosPorM2: number;
+  metrosPorRolloCinta: number;
+  m2PorCubetaMasilla: number;
+  tornillosPorM2: number;
+}
+
+export interface Numeracion {
+  prefijoCot: string;
+  inicioCot: number;
+  prefijoFac: string;
+  inicioFac: number;
 }
 
 export interface Negocio {
@@ -20,7 +52,7 @@ export interface Negocio {
   whatsapp: string;
   zona: string;
   correo: string;
-  rnc?: string; // RNC o cédula, opcional (sale en los documentos)
+  rnc?: string; // RNC o cédula, opcional
   logo: string | null; // data URL comprimido
   logoAncho: number;
   logoAlto: number;
@@ -30,32 +62,80 @@ export interface Negocio {
   anticipoPct: number;
   validezDias: number;
   condiciones: string;
+  numeracion?: Numeracion;
+  rendimientos?: RendimientosSheetrock;
 }
 
+export interface Desglose {
+  manoObra: number;
+  materiales: number;
+}
+
+/** Adicional de un servicio: "Pintura" por m², "Luces LED" por unidad, "Cornisa" por metro lineal. */
+export interface Adicional {
+  id: string;
+  nombre: string;
+  unidad: UnidadAdicional;
+  precio: number;
+}
+
+/** Servicio del catálogo. (Se llama TipoTrabajo por compatibilidad con la versión anterior.) */
 export interface TipoTrabajo {
   id: string;
   nombre: string;
-  oficio?: string; // para agrupar en la lista: "Sheetrock", "Pintura"…
+  oficio?: string; // categoría
   unidad: Unidad;
-  manoObra: number; // precio por unidad
-  materiales: number; // precio por unidad
+  /** Precio por unidad con TODO incluido. */
+  precio?: number;
+  /** Opcional: cuánto es materiales y cuánto mano de obra. Si existe, precio = suma. */
+  desglose?: Desglose | null;
+  /** Texto que sale en el PDF debajo del nombre. */
+  descripcion?: string;
+  adicionales?: Adicional[];
+  /** false = oculto al cotizar. undefined = activo. */
+  activo?: boolean;
+  /** true = precio de ejemplo, todavía no lo ha cambiado el maestro. */
+  ejemplo?: boolean;
   material?: Material | null;
-  /** @deprecated versión vieja (solo Sheetrock). Se convierte a `material` al leer. */
-  planchasPorUnidad?: number | null;
   desperdicioPct: number;
+  /** @deprecated versión 1: precio = manoObra + materiales × (1 + desperdicio). */
+  manoObra?: number;
+  /** @deprecated versión 1 */
+  materiales?: number;
+  /** @deprecated versión 0 (solo Sheetrock) */
+  planchasPorUnidad?: number | null;
+}
+export type Servicio = TipoTrabajo;
+
+/** Adicional marcado en una partida (copia, para que no cambie si se edita el catálogo). */
+export interface AdicionalElegido {
+  id: string;
+  nombre: string;
+  unidad: UnidadAdicional;
+  precio: number;
+  /** true = usa la misma medida de la partida (m² con m², metros con metros). */
+  usarMedida: boolean;
+  /** Cantidad escrita a mano cuando no usa la medida de la partida. */
+  cantidad: string;
 }
 
 /** Las medidas se guardan como texto, tal como las escribe el usuario. */
 export interface Partida {
   id: string;
-  tipo: TipoTrabajo; // copia del tipo al momento de elegirlo
+  /** Copia del servicio al momento de elegirlo. En una partida libre, nombre y unidad los escribe el maestro. */
+  tipo: TipoTrabajo;
+  /** Trabajo escrito a mano, fuera del catálogo. */
+  libre?: boolean;
   descripcion: string;
   modo: "directo" | "medidas";
   m2: string;
   largo: string;
   ancho: string;
   metros: string;
-  unidades?: string; // para trabajos por unidad
+  unidades?: string; // und, días o cantidad del precio global
+  /** Precio por unidad ajustado a mano en esta cotización. Vacío = precio del catálogo. */
+  precioUnitario?: string;
+  adicionales?: AdicionalElegido[];
 }
 
 export interface OtroCargo {
@@ -76,6 +156,7 @@ export interface Cliente {
   telefono: string;
   direccion: string;
   nota: string;
+  rnc?: string;
 }
 
 export interface Borrador {
@@ -83,9 +164,11 @@ export interface Borrador {
   partidas: Partida[];
   extras: Extras;
   desglosado: boolean;
+  /** Agregar la lista de materiales al PDF (apagado por defecto). */
+  incluirMateriales?: boolean;
 }
 
-/** Configuración que se congela dentro de cada cotización. */
+/** Configuración que se congela dentro de cada documento. */
 export interface ConfigCotizacion {
   moneda: Moneda;
   itbisActivo: boolean;
@@ -101,22 +184,48 @@ export interface Pago {
   recibo: string; // REC-0001
   fecha: string; // ISO
   monto: number;
-  nota: string; // "Anticipo", "Balance"…
+  nota: string; // "Anticipo", "Abono"…
+  metodo?: MetodoPago;
 }
 
-/** Factura SIN valor fiscal hecha a partir de una cotización. */
-export interface Factura {
-  numero: string; // FAC-0001
-  fecha: string; // ISO
+/** Factura dentro de la cotización (versión anterior). Solo se usa para migrar. */
+export interface FacturaVieja {
+  numero: string;
+  fecha: string;
   pagos: Pago[];
 }
 
-export interface Cotizacion extends Borrador {
+interface DocumentoBase extends Borrador {
   id: string;
-  numero: string; // COT-0001
+  numero: string;
   fecha: string; // ISO
-  estado: Estado;
   config: ConfigCotizacion;
   total: number;
-  factura?: Factura;
+  /** Fecha en que se anuló. Un documento anulado no se borra y su número no se reusa. */
+  anulada?: string;
+}
+
+export interface Cotizacion extends DocumentoBase {
+  doc?: "cotizacion";
+  estado: EstadoCotizacion;
+  facturaId?: string;
+  facturaNumero?: string;
+  /** @deprecated versión anterior: la factura vivía dentro de la cotización. */
+  factura?: FacturaVieja;
+}
+
+export interface Factura extends DocumentoBase {
+  doc: "factura";
+  cotizacionId?: string;
+  cotizacionNumero?: string;
+  /** false = se puede editar todavía. */
+  emitida: boolean;
+  ncf?: string;
+  pagos: Pago[];
+}
+
+export type Documento = Cotizacion | Factura;
+
+export function esFactura(d: Documento): d is Factura {
+  return d.doc === "factura";
 }

@@ -1,10 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useApp } from "@/components/AppProvider";
+import { NUMERACION_POR_DEFECTO, useApp } from "@/components/AppProvider";
 import { TarjetaInstalar } from "@/components/InstalarApp";
 import { Respaldo } from "@/components/Respaldo";
-import { TiposEditor } from "@/components/TiposEditor";
+import { ServiciosEditor } from "@/components/ServiciosEditor";
+import { NOMBRES_RENDIMIENTOS, RENDIMIENTOS_POR_DEFECTO, rendimientosDe } from "@/lib/materiales";
+import type { RendimientosSheetrock } from "@/lib/tipos";
 import { AreaTexto, Boton, Campo, Encabezado, Interruptor, Numero, Segmentado, Tarjeta, Texto } from "@/components/ui";
 import { CONDICIONES_EJEMPLO, NEGOCIO_VACIO } from "@/lib/defaults";
 import { comprimirImagen } from "@/lib/imagen";
@@ -12,9 +14,12 @@ import type { Negocio } from "@/lib/tipos";
 import Link from "next/link";
 
 export default function MiNegocio() {
-  const { negocio, negocioListo, guardarNegocio, avisar } = useApp();
+  const { negocio, negocioListo, guardarNegocio, avisar, proximos } = useApp();
   const n: Negocio = { ...NEGOCIO_VACIO, ...(negocio ?? {}) };
   const set = (c: Partial<Negocio>) => guardarNegocio({ ...n, ...c });
+  const num = { ...NUMERACION_POR_DEFECTO, ...(n.numeracion ?? {}) };
+  const setNum = (c: Partial<typeof num>) => set({ numeracion: { ...num, ...c } });
+  const rend = rendimientosDe(n.rendimientos);
   const inputLogo = useRef<HTMLInputElement>(null);
   const [cargandoLogo, setCargandoLogo] = useState(false);
 
@@ -112,10 +117,49 @@ export default function MiNegocio() {
       </Tarjeta>
 
       <div id="tipos" className="scroll-mt-4">
-        <Tarjeta titulo="Tipos de trabajo y precios">
-          <TiposEditor />
+        <Tarjeta titulo="Mis servicios y precios">
+          <ServiciosEditor />
         </Tarjeta>
       </div>
+
+      <Tarjeta titulo="Numeración">
+        <p className="mb-3 text-[15px] text-slate-600">Si ya venías numerando a mano, pon aquí desde qué número seguir. Un número usado nunca se repite.</p>
+        <div className="flex gap-2">
+          <Campo etiqueta="Prefijo cotizaciones" className="flex-1">
+            {(id) => <Texto id={id} valor={num.prefijoCot} onValor={(v) => setNum({ prefijoCot: v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) })} maxLength={8} />}
+          </Campo>
+          <Campo etiqueta="Empezar en" className="w-28">
+            {(id) => <Numero id={id} valor={num.inicioCot} decimales={0} onValor={(v) => setNum({ inicioCot: Math.max(1, Math.round(v)) })} />}
+          </Campo>
+        </div>
+        <div className="flex gap-2">
+          <Campo etiqueta="Prefijo facturas" className="flex-1">
+            {(id) => <Texto id={id} valor={num.prefijoFac} onValor={(v) => setNum({ prefijoFac: v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) })} maxLength={8} />}
+          </Campo>
+          <Campo etiqueta="Empezar en" className="w-28">
+            {(id) => <Numero id={id} valor={num.inicioFac} decimales={0} onValor={(v) => setNum({ inicioFac: Math.max(1, Math.round(v)) })} />}
+          </Campo>
+        </div>
+        <p className="rounded-xl bg-slate-50 p-3 text-[15px] text-slate-700">
+          Próxima cotización: <b>{proximos.cot}</b>
+          <br />
+          Próxima factura: <b>{proximos.fac}</b>
+        </p>
+      </Tarjeta>
+
+      <Tarjeta titulo="Calculadora de materiales">
+        <p className="mb-3 text-[15px] text-slate-600">
+          Para la <b>lista de la ferretería</b> de Sheetrock (no sale en el PDF del cliente). Ajusta los rendimientos a como trabajas tú.
+        </p>
+        {(Object.keys(NOMBRES_RENDIMIENTOS) as (keyof RendimientosSheetrock)[]).map((k) => (
+          <Campo key={k} etiqueta={NOMBRES_RENDIMIENTOS[k]}>
+            {(id) => <Numero id={id} valor={rend[k]} decimales={3} onValor={(v) => set({ rendimientos: { ...rend, [k]: v || RENDIMIENTOS_POR_DEFECTO[k] } })} />}
+          </Campo>
+        ))}
+        <button type="button" onClick={() => set({ rendimientos: { ...RENDIMIENTOS_POR_DEFECTO } })} className="min-h-10 text-sm font-semibold text-primario">
+          Volver a los valores normales
+        </button>
+      </Tarjeta>
 
       <Tarjeta titulo="Instalar en el celular">
         <TarjetaInstalar />
