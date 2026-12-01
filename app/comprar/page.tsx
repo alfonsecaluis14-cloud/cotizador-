@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { DemoApp } from "@/components/venta/DemoApp";
 import { ProgresoScroll } from "@/components/venta/ProgresoScroll";
@@ -10,6 +11,16 @@ import { WHATSAPP_VENTAS } from "@/lib/licencias";
 const PRECIO = "US$20";
 const MENSAJE_COMPRA = `Hola, quiero comprar el Cotizador Pro (${PRECIO}, acceso de por vida)`;
 const MENSAJE_DUDA = "Hola, tengo una pregunta sobre el Cotizador Pro";
+
+/**
+ * Tu video de 30 segundos. null = la sección no aparece.
+ * YouTube:  { tipo: "youtube", url: "https://youtu.be/XXXXXXXXXXX" }
+ * Archivo:  { tipo: "mp4", url: "/venta/video.mp4" }  (pon el archivo en public/venta/)
+ */
+const VIDEO: { tipo: "youtube" | "mp4"; url: string } | null = null;
+
+/** Formas de pago que aceptas. Vacío = no se muestran. Ej.: ["Transferencia", "PayPal"] */
+const FORMAS_PAGO: string[] = [];
 
 /** Aviso de arriba (ej. una oferta o algo que viene). null = no se muestra. */
 const AVISO: { etiqueta: string; texto: string } | null = null;
@@ -82,57 +93,33 @@ function BotonComprar({ texto = `Comprar Cotizador · ${PRECIO}`, className = ""
   );
 }
 
-/** Vista previa del PDF que recibe el cliente. */
+/** PDF real generado por la app (public/venta/pdf-ejemplo.webp). */
 function PdfDemo() {
   return (
-    <div className="mx-auto w-full max-w-sm rounded-xl bg-white p-5 text-left text-slate-900 shadow-2xl shadow-black/60" aria-hidden>
-      <div className="flex items-start justify-between gap-3 border-b-2 border-orange-500 pb-3">
-        <div className="flex items-center gap-2">
-          <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-md bg-slate-800 text-[7px] font-black leading-tight text-white"><span>TU</span><span>LOGO</span></div>
-          <div>
-            <p className="text-[12px] font-extrabold leading-tight">Tu Negocio</p>
-            <p className="text-[9px] text-slate-500">WhatsApp: 809-000-0000</p>
-          </div>
-        </div>
-        <div className="text-right">
-          <p className="text-[12px] font-extrabold text-orange-600">COTIZACIÓN</p>
-          <p className="text-[10px] font-bold">COT-0001</p>
-          <p className="text-[8px] text-slate-500">Válida 15 días</p>
-        </div>
-      </div>
-      <div className="mt-3 overflow-hidden rounded border border-slate-200 text-[9px]">
-        <div className="grid grid-cols-[1.4fr_1.3fr_0.7fr_1.1fr] bg-orange-600 px-2 py-1 font-bold text-white">
-          <span>Descripción</span>
-          <span>Medida</span>
-          <span className="text-center">Planchas</span>
-          <span className="text-right">Precio</span>
-        </div>
-        {[
-          ["Techo sala", "4.5 × 3.8 m", "~7", "RD$ 14,449.50"],
-          ["División cuarto", "3 × 2.6 m", "~6", "RD$ 10,725.00"],
-        ].map((f) => (
-          <div key={f[0]} className="grid grid-cols-[1.4fr_1.3fr_0.7fr_1.1fr] border-t border-slate-100 px-2 py-1">
-            <span className="font-bold">{f[0]}</span>
-            <span>{f[1]}</span>
-            <span className="text-center">{f[2]}</span>
-            <span className="text-right">{f[3]}</span>
-          </div>
-        ))}
-      </div>
-      <div className="ml-auto mt-3 w-40 text-[9px]">
-        <div className="flex justify-between bg-orange-600 px-2 py-1 font-extrabold text-white">
-          <span>TOTAL</span>
-          <span>RD$ 25,174.50</span>
-        </div>
-        <div className="flex justify-between px-2 pt-1 font-bold">
-          <span>Anticipo 50%</span>
-          <span>RD$ 12,587.25</span>
-        </div>
-      </div>
-      <p className="mt-3 text-[8px] text-slate-400">Condiciones: el anticipo se paga antes de empezar el trabajo…</p>
+    <div className="mx-auto w-full max-w-md -rotate-1 overflow-hidden rounded-xl bg-white shadow-2xl shadow-black/60 ring-1 ring-white/10">
+      <Image src="/venta/pdf-ejemplo.webp" alt="Ejemplo de cotización en PDF con logo, partidas, total y anticipo" width={900} height={722} className="h-auto w-full" />
     </div>
   );
 }
+
+function idYoutube(url: string): string | null {
+  const m = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+
+const CAPTURAS = [
+  { src: "/venta/app-partidas.webp", t: "Calcula mientras escribes", d: "m², planchas, materiales y mano de obra por cada área." },
+  { src: "/venta/app-enviar.webp", t: "Lista para enviar", d: "Total, anticipo y el botón de WhatsApp a un toque." },
+  { src: "/venta/app-historial.webp", t: "Tu historial", d: "Qué enviaste, qué te aprobaron y cuánto vendiste en el mes." },
+];
+
+const ANTES_AHORA: [string, string][] = [
+  ["Sacas la cuenta a mano o en la calculadora", "La app calcula m², planchas y total sola"],
+  ["Mandas el precio en una nota de voz o un mensaje", "Mandas un PDF con tu logo y tus condiciones"],
+  ["Vuelves otro día a llevar el precio", "El cliente lo recibe antes de que te vayas"],
+  ["No sabes a quién le cotizaste ni cuánto", "Historial con lo aprobado y lo vendido del mes"],
+  ["Se te olvida cobrar el anticipo", "El anticipo y el balance salen en cada cotización"],
+];
 
 const FUNCIONES = [
   { i: I.regla, t: "Largo × ancho y listo", d: "Pones las medidas de cada área y salen los m², las planchas (4×8, con tu % de desperdicio), los materiales y la mano de obra. También por metro lineal." },
@@ -152,7 +139,8 @@ const PASOS_COMPRA = [
 
 const PREGUNTAS = [
   { p: "¿Es un pago mensual?", r: `No. Pagas ${PRECIO} una sola vez y lo usas para siempre.` },
-  { p: "¿Tengo que descargar algo?", r: "No. Se abre con un link desde el navegador del celular. Funciona en Android y en iPhone." },
+  { p: "¿Tengo que descargar algo?", r: "No hace falta tienda de apps. Abres un link y la instalas en tu pantalla de inicio con un toque. Funciona en Android y en iPhone." },
+  { p: "¿Necesito internet en la obra?", r: "No. Una vez instalada, abre y cotiza sin internet. Solo necesitas señal para mandar el PDF por WhatsApp." },
   { p: "¿Puedo poner mis propios precios?", r: "Sí. Trae precios de ejemplo para que veas cómo funciona y tú pones los tuyos: por m² o por metro lineal, con tu % de desperdicio." },
   { p: "¿Cómo calcula las planchas?", r: "Con la plancha estándar de 4×8 pies (2.97 m²), le suma tu desperdicio y redondea hacia arriba. Las divisiones de dos caras cuentan doble." },
   { p: "¿Puedo pasarle mi código a otra persona?", r: "No. Cada código es personal y se queda en tu celular. Si cambias de teléfono, nos escribes y te lo pasamos al nuevo." },
@@ -216,7 +204,7 @@ export default function Comprar() {
           <ul className="mx-auto mt-9 inline-flex flex-col gap-3.5 text-left text-[17px] text-white/70">
             {[
               [I.infinito, "Pago único, sin mensualidad"],
-              [I.celular, "Todo desde tu celular"],
+              [I.celular, "Se instala en tu celular y funciona sin internet"],
               [I.pdf, "PDF con tu marca"],
               [I.chat, "Soporte por WhatsApp"],
             ].map(([d, t]) => (
@@ -233,6 +221,52 @@ export default function Comprar() {
           <DemoApp />
         </div>
       </section>
+
+      {/* Así se ve por dentro: capturas reales */}
+      <section className="py-16">
+        <div className="mx-auto max-w-5xl px-4">
+          <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Así se ve por dentro</p>
+          <h2 className="mt-4 max-w-2xl text-4xl font-black leading-[1.08] tracking-[-0.02em] md:text-5xl">Hecha para usarla con una mano, en la obra</h2>
+        </div>
+        <div className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 md:mx-auto md:grid md:max-w-5xl md:grid-cols-3 md:overflow-visible">
+          {CAPTURAS.map((c) => (
+            <figure key={c.src} className="w-[72%] max-w-[300px] shrink-0 snap-center md:w-auto md:max-w-none">
+              <div className="overflow-hidden rounded-[2.2rem] border-[10px] border-slate-950 bg-white shadow-2xl shadow-black/50 ring-1 ring-white/10">
+                <Image src={c.src} alt={c.t} width={540} height={1168} className="h-auto w-full" />
+              </div>
+              <figcaption className="mt-4 px-1">
+                <p className="text-lg font-extrabold">{c.t}</p>
+                <p className="text-white/60">{c.d}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="mt-2 text-center text-sm text-white/40 md:hidden">Desliza para ver más →</p>
+      </section>
+
+      {/* Video (solo si hay) */}
+      {VIDEO && (
+        <section className="mx-auto max-w-3xl px-4 pb-16">
+          <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Míralo en acción</p>
+          <h2 className="mt-4 text-4xl font-black tracking-[-0.02em]">Una cotización real en 30 segundos</h2>
+          <div className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl">
+            {VIDEO.tipo === "youtube" && idYoutube(VIDEO.url) ? (
+              <div className="relative aspect-video">
+                <iframe
+                  className="absolute inset-0 h-full w-full"
+                  src={`https://www.youtube-nocookie.com/embed/${idYoutube(VIDEO.url)}?rel=0`}
+                  title="Video del Cotizador Pro"
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  loading="lazy"
+                />
+              </div>
+            ) : (
+              <video className="mx-auto max-h-[80vh] w-full" src={VIDEO.url} controls playsInline preload="metadata" />
+            )}
+          </div>
+        </section>
+      )}
 
       {/* PDF */}
       <section id="pdf" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-16">
@@ -255,6 +289,29 @@ export default function Comprar() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Antes / Ahora */}
+      <section className="mx-auto max-w-5xl px-4 pb-16">
+        <h2 className="text-4xl font-black tracking-[-0.02em]">Antes y ahora</h2>
+        <div className="mt-8 overflow-hidden rounded-2xl border border-white/10">
+          <div className="grid grid-cols-2 bg-white/[0.06] text-sm font-black uppercase tracking-widest">
+            <p className="p-4 text-white/50">Antes</p>
+            <p className="border-l border-white/10 p-4 text-orange-400">Con Cotizador Pro</p>
+          </div>
+          {ANTES_AHORA.map(([a, b]) => (
+            <div key={a} className="grid grid-cols-2 border-t border-white/10 text-[15px] md:text-[17px]">
+              <p className="flex gap-2 p-4 text-white/50">
+                <span className="font-black text-rose-400/80">✕</span>
+                {a}
+              </p>
+              <p className="flex gap-2 border-l border-white/10 bg-sky-400/[0.04] p-4 font-semibold text-white">
+                <span className="font-black text-green-400">✓</span>
+                {b}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -316,6 +373,7 @@ export default function Comprar() {
                 ))}
               </ul>
               <BotonComprar texto={`Comprar · ${PRECIO}`} className="mt-8 w-full" />
+              {FORMAS_PAGO.length > 0 && <p className="mt-4 text-sm text-white/50">Aceptamos: {FORMAS_PAGO.join(" · ")}</p>}
             </div>
           </div>
         </div>

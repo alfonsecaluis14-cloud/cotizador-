@@ -4,7 +4,12 @@ import { AppProvider } from "@/components/AppProvider";
 import { AppShell } from "@/components/AppShell";
 import { RegistrarSW } from "@/components/RegistrarSW";
 
+const URL_APP =
+  process.env.NEXT_PUBLIC_APP_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(URL_APP),
   title: "Cotizador Pro",
   description: "Cotiza trabajos de Sheetrock en 1 minuto y manda el PDF por WhatsApp.",
   applicationName: "Cotizador Pro",
