@@ -45,7 +45,7 @@ export function DemoApp() {
   const resultado = fase >= 7;
 
   return (
-    <div className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#17171b] text-left shadow-2xl shadow-black/50">
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0f1b2e] text-left shadow-2xl shadow-black/50">
       <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3.5">
         <span className="h-3 w-3 rounded-full bg-white/15" />
         <span className="h-3 w-3 rounded-full bg-white/15" />
@@ -56,12 +56,12 @@ export function DemoApp() {
       <div className="space-y-6 p-5">
         <div>
           <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-white/50">1 · Pon las medidas</p>
-          <div className="flex h-12 items-center rounded-2xl border border-white/10 bg-black/30 px-4 font-medium text-white">
+          <div className="flex h-12 items-center rounded-xl border border-white/10 bg-black/30 px-4 font-medium text-white">
             {TEXTO.slice(0, letras)}
-            <span className="ml-0.5 inline-block h-5 w-0.5 animate-pulse bg-amber-300" />
+            <span className="ml-0.5 inline-block h-5 w-0.5 animate-pulse bg-sky-300" />
           </div>
           <div
-            className={`mt-3 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 px-5 py-2.5 text-[15px] font-extrabold text-slate-950 transition ${
+            className={`mt-3 inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-[15px] font-extrabold text-white transition ${
               fase === 1 ? "scale-95" : ""
             }`}
           >
@@ -80,7 +80,7 @@ export function DemoApp() {
                 <span className="leading-tight">{p}</span>
                 <span className="h-2 overflow-hidden rounded-full bg-white/10">
                   <span
-                    className="block h-full rounded-full bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 transition-[width] duration-500 ease-out"
+                    className="block h-full rounded-full bg-sky-400 transition-[width] duration-500 ease-out"
                     style={{ width: barraLista(i) ? "100%" : "0%" }}
                   />
                 </span>
@@ -93,16 +93,16 @@ export function DemoApp() {
         <div className={`transition-opacity duration-500 ${resultado ? "opacity-100" : "opacity-30"}`}>
           <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-white/50">3 · Tu cotización</p>
           <div className="flex flex-wrap gap-2">
-            <div className="rounded-2xl border border-white/10 bg-black/30 px-4 py-3">
+            <div className="rounded-xl border border-white/10 bg-black/30 px-4 py-3">
               <p className="font-bold text-white">17.1 m²</p>
               <p className="text-sm text-white/60">
-                <b className="text-amber-300">7 planchas</b>
+                <b className="text-orange-400">7 planchas</b>
               </p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-black/30 px-4 py-3">
+            <div className="rounded-xl border border-white/10 bg-black/30 px-4 py-3">
               <p className="font-bold text-white">COT-0001</p>
               <p className="text-sm text-white/60">
-                Total <b className="text-amber-300">RD$ 14,449.50</b>
+                Total <b className="text-orange-400">RD$ 14,449.50</b>
               </p>
             </div>
           </div>

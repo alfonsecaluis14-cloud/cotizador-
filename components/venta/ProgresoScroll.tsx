@@ -18,5 +18,5 @@ export function ProgresoScroll() {
       window.removeEventListener("resize", calc);
     };
   }, []);
-  return <div className="absolute bottom-0 left-0 h-[3px] bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500" style={{ width: `${p * 100}%` }} aria-hidden />;
+  return <div className="absolute bottom-0 left-0 h-[3px] bg-gradient-to-r from-sky-400 to-orange-500" style={{ width: `${p * 100}%` }} aria-hidden />;
 }

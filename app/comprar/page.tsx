@@ -31,8 +31,8 @@ export const metadata: Metadata = {
   },
 };
 
-const DEGRADADO = "bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500";
-const TEXTO_DEGRADADO = "bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 bg-clip-text text-transparent";
+const DEGRADADO = "bg-orange-500";
+const TEXTO_DEGRADADO = "text-orange-500 underline decoration-sky-400 decoration-[6px] underline-offset-[10px]";
 
 function wa(mensaje: string) {
   return `https://wa.me/${WHATSAPP_VENTAS}?text=${encodeURIComponent(mensaje)}`;
@@ -73,7 +73,7 @@ function BotonComprar({ texto = `Comprar Cotizador · ${PRECIO}`, className = ""
       href={wa(MENSAJE_COMPRA)}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center justify-center rounded-full ${DEGRADADO} font-extrabold text-slate-950 shadow-lg shadow-orange-500/20 transition hover:brightness-110 active:scale-[0.98] ${
+      className={`inline-flex items-center justify-center rounded-xl ${DEGRADADO} font-extrabold text-white shadow-lg shadow-orange-600/30 transition hover:bg-orange-400 active:scale-[0.98] ${
         chico ? "min-h-11 px-5 text-[15px]" : "min-h-16 px-8 text-xl"
       } ${className}`}
     >
@@ -161,12 +161,12 @@ const PREGUNTAS = [
 
 export default function Comprar() {
   return (
-    <div className="min-h-dvh bg-[#0c0c0f] text-white antialiased">
+    <div className="min-h-dvh bg-[#0a1322] text-white antialiased">
       {/* Barra superior fija */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#141418]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a1322]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
           <span className="flex items-center gap-2.5">
-            <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${DEGRADADO} text-[15px] font-black text-slate-950`}>CP</span>
+            <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${DEGRADADO} text-[15px] font-black text-white`}>CP</span>
             <span className="text-xl font-extrabold tracking-tight">Cotizador</span>
           </span>
           <BotonComprar chico texto={`Comprar · ${PRECIO}`} />
@@ -175,17 +175,18 @@ export default function Comprar() {
       </header>
 
       {AVISO && (
-        <div className="border-b border-amber-300/30 bg-gradient-to-b from-amber-400/15 to-transparent px-4 py-5 text-center">
-          <span className="inline-block rounded-full bg-amber-300 px-4 py-1 text-sm font-black uppercase tracking-widest text-slate-950">{AVISO.etiqueta}</span>
+        <div className="border-b border-sky-400/30 bg-gradient-to-b from-sky-400/15 to-transparent px-4 py-5 text-center">
+          <span className="inline-block rounded-md bg-sky-400 px-4 py-1 text-sm font-black uppercase tracking-widest text-slate-950">{AVISO.etiqueta}</span>
           <p className="mx-auto mt-3 max-w-md text-[17px] font-semibold">{AVISO.texto}</p>
         </div>
       )}
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[40rem] bg-[radial-gradient(ellipse_at_top,rgba(251,146,60,0.18),transparent_65%)]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[40rem] bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.16),transparent_65%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(125,211,252,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(125,211,252,0.07)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
         <div className="relative mx-auto max-w-3xl px-4 pb-12 pt-10 text-center md:pt-16">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-[15px] text-white/70">
+          <p className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-[15px] text-white/70">
             <span className="h-2.5 w-2.5 rounded-full bg-green-400" />
             Para instaladores de Sheetrock · RD
           </p>
@@ -199,16 +200,16 @@ export default function Comprar() {
           </p>
           <div className="mx-auto mt-9 flex max-w-sm flex-col gap-3">
             <BotonComprar />
-            <a href="#como-funciona" className="inline-flex min-h-14 items-center justify-center rounded-full border border-white/15 bg-white/5 px-8 text-lg font-extrabold transition hover:bg-white/10">
+            <a href="#como-funciona" className="inline-flex min-h-14 items-center justify-center rounded-xl border border-sky-400/30 bg-sky-400/5 px-8 text-lg font-extrabold transition hover:bg-white/10">
               Ver cómo funciona
             </a>
           </div>
 
           <a
             href="#pdf"
-            className="mx-auto mt-8 flex max-w-xl items-center gap-4 rounded-[2rem] border border-amber-300/40 bg-amber-300/10 px-5 py-4 text-left transition hover:bg-amber-300/15"
+            className="mx-auto mt-8 flex max-w-xl items-center gap-4 rounded-2xl border border-sky-400/40 bg-sky-400/10 px-5 py-4 text-left transition hover:bg-sky-400/15"
           >
-            <span className="shrink-0 rounded-full bg-amber-300 px-3 py-1 text-xs font-black uppercase tracking-widest text-slate-950">Nuevo</span>
+            <span className="shrink-0 rounded-md bg-sky-400 px-3 py-1 text-xs font-black uppercase tracking-widest text-slate-950">Nuevo</span>
             <span className="text-[16px] font-bold leading-snug">El cliente recibe un PDF profesional con tu logo, el anticipo y tus condiciones →</span>
           </a>
 
@@ -220,7 +221,7 @@ export default function Comprar() {
               [I.chat, "Soporte por WhatsApp"],
             ].map(([d, t]) => (
               <li key={t} className="flex items-center gap-3">
-                <Ico d={d} className="h-6 w-6 text-amber-300" />
+                <Ico d={d} className="h-6 w-6 text-sky-300" />
                 {t}
               </li>
             ))}
@@ -235,7 +236,7 @@ export default function Comprar() {
 
       {/* PDF */}
       <section id="pdf" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-16">
-        <p className="text-sm font-black uppercase tracking-[0.2em] text-amber-300">Lo mejor del Cotizador</p>
+        <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Lo mejor del Cotizador</p>
         <h2 className="mt-4 max-w-2xl text-4xl font-black leading-[1.08] tracking-[-0.02em] md:text-5xl">Una cotización que se ve de empresa grande</h2>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/60">
           Tu cliente recibe esto en su WhatsApp, antes de que tú te vayas de la obra: tu logo, cada área con su medida y sus planchas, el total, el anticipo y tus condiciones. Se lee bien en el celular y se puede imprimir.
@@ -248,7 +249,7 @@ export default function Comprar() {
               ["Fecha de vencimiento", "La cotización dice hasta cuándo vale el precio."],
               ["Desglosado o solo el total", "Tú decides si el cliente ve materiales y mano de obra por separado."],
             ].map(([t, d]) => (
-              <div key={t} className="rounded-3xl border border-white/10 bg-white/[0.04] p-5">
+              <div key={t} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
                 <h3 className="text-lg font-extrabold">{t}</h3>
                 <p className="mt-1 text-white/60">{d}</p>
               </div>
@@ -261,9 +262,9 @@ export default function Comprar() {
       <section className="mx-auto max-w-5xl px-4 pb-16">
         <div className="grid gap-4 md:grid-cols-2">
           {FUNCIONES.map((f) => (
-            <div key={f.t} className="rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-6">
+            <div key={f.t} className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-6">
               <h3 className="flex items-start gap-3 text-2xl font-extrabold leading-tight tracking-tight">
-                <Ico d={f.i} className="mt-0.5 h-7 w-7 shrink-0 text-amber-300" />
+                <Ico d={f.i} className="mt-0.5 h-7 w-7 shrink-0 text-sky-300" />
                 {f.t}
               </h3>
               <p className="mt-3 text-[17px] leading-relaxed text-white/60">{f.d}</p>
@@ -275,10 +276,10 @@ export default function Comprar() {
       {/* Testimonios (solo si hay reales) */}
       {TESTIMONIOS.length > 0 && (
         <section className="mx-auto max-w-5xl px-4 pb-16">
-          <p className="text-sm font-black uppercase tracking-[0.2em] text-amber-300">Instaladores que ya lo usan</p>
+          <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Instaladores que ya lo usan</p>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {TESTIMONIOS.map((t) => (
-              <figure key={t.nombre} className="rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-6">
+              <figure key={t.nombre} className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
                 <blockquote className="text-[17px] leading-relaxed text-white/80">“{t.texto}”</blockquote>
                 <figcaption className="mt-4 font-bold">
                   {t.nombre} <span className="font-normal text-white/50">· {t.zona}</span>
@@ -291,11 +292,11 @@ export default function Comprar() {
 
       {/* Precio */}
       <section id="precio" className="relative px-4 py-20">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(244,63,94,0.14),transparent_60%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(249,115,22,0.14),transparent_60%)]" />
         <div className="relative mx-auto max-w-md">
-          <div className={`rounded-[2rem] ${DEGRADADO} p-[2px]`}>
-            <div className="rounded-[calc(2rem-2px)] bg-[#141418] p-7 text-center">
-              <p className="text-sm font-black uppercase tracking-[0.2em] text-amber-300">Acceso de por vida</p>
+          <div className={`rounded-[1.25rem] bg-gradient-to-b from-sky-400 to-orange-500 p-[2px]`}>
+            <div className="rounded-[calc(1.25rem-2px)] bg-[#0f1b2e] p-7 text-center">
+              <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Acceso de por vida</p>
               <p className="mt-4 text-7xl font-black tracking-tight">{PRECIO}</p>
               <p className="mt-2 font-semibold text-white/60">Un solo pago. Sin mensualidades.</p>
               <ul className="mt-7 space-y-3 text-left text-[17px] text-white/80">
@@ -322,12 +323,12 @@ export default function Comprar() {
 
       {/* Cómo comprar */}
       <section className="mx-auto max-w-5xl px-4 pb-20">
-        <p className="text-sm font-black uppercase tracking-[0.2em] text-amber-300">Cómo comprar</p>
+        <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Cómo comprar</p>
         <h2 className="mt-4 text-4xl font-black tracking-[-0.02em]">Lo tienes hoy mismo</h2>
         <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PASOS_COMPRA.map((p, i) => (
-            <li key={p.t} className="rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-6">
-              <span className={`flex h-10 w-10 items-center justify-center rounded-full ${DEGRADADO} text-lg font-black text-slate-950`}>{i + 1}</span>
+            <li key={p.t} className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+              <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${DEGRADADO} text-lg font-black text-white`}>{i + 1}</span>
               <h3 className="mt-4 text-xl font-extrabold">{p.t}</h3>
               <p className="mt-1 text-white/60">{p.d}</p>
             </li>
@@ -340,10 +341,10 @@ export default function Comprar() {
         <h2 className="text-center text-4xl font-black tracking-[-0.02em]">Preguntas</h2>
         <div className="mt-8 space-y-3">
           {PREGUNTAS.map((q) => (
-            <details key={q.p} className="group rounded-3xl border border-white/10 bg-white/[0.04] p-5">
+            <details key={q.p} className="group rounded-2xl border border-white/10 bg-white/[0.04] p-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-lg font-bold">
                 {q.p}
-                <span className="text-3xl font-light text-amber-300 transition group-open:rotate-45">+</span>
+                <span className="text-3xl font-light text-sky-300 transition group-open:rotate-45">+</span>
               </summary>
               <p className="mt-3 text-[17px] leading-relaxed text-white/60">{q.r}</p>
             </details>
@@ -351,7 +352,7 @@ export default function Comprar() {
         </div>
         <p className="mt-8 text-center text-white/60">
           ¿Otra pregunta?{" "}
-          <a href={wa(MENSAJE_DUDA)} target="_blank" rel="noopener noreferrer" className="font-bold text-amber-300 underline underline-offset-4">
+          <a href={wa(MENSAJE_DUDA)} target="_blank" rel="noopener noreferrer" className="font-bold text-sky-300 underline underline-offset-4">
             Escríbenos por WhatsApp
           </a>
         </p>
