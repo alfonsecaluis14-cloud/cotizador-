@@ -1,103 +1,252 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useApp } from "@/components/AppProvider";
+import { BotonAgregar, PartidaEditor } from "@/components/PartidaEditor";
+import { ResumenBar } from "@/components/ResumenBar";
+import { Campo, Dialogo, Encabezado, ICONOS, Icono, Interruptor, NumeroTexto, Segmentado, Tarjeta, Texto, AreaTexto } from "@/components/ui";
+import { calcularTotales, cantidadPartida } from "@/lib/calculos";
+import { borradorVacio } from "@/lib/defaults";
+import { nuevoId } from "@/lib/id";
+import { CLAVES, borrar, escribir, leer } from "@/lib/storage";
+import type { Borrador, Cliente, Extras, Partida } from "@/lib/tipos";
+
+function borradorTieneDatos(b: Borrador): boolean {
+  return !!(b.cliente.nombre || b.cliente.telefono || b.partidas.length || b.extras.transporte || b.extras.otros.length || b.extras.descuentoValor);
+}
+
+export default function NuevaCotizacion() {
+  const { negocio, tipos, crearCotizacion, avisar } = useApp();
+  const router = useRouter();
+  const [b, setB] = useState<Borrador>(borradorVacio);
+  const [listo, setListo] = useState(false);
+  const [errores, setErrores] = useState<string[]>([]);
+  const [confirmarLimpiar, setConfirmarLimpiar] = useState(false);
+  const ultimaPartida = useRef<HTMLDivElement>(null);
+  const agregada = useRef(false);
+
+  // Cargar el borrador guardado y refrescar los precios de cada partida con los de Mi negocio.
+  useEffect(() => {
+    const guardado = leer<Borrador | null>(CLAVES.borrador, null);
+    if (guardado && Array.isArray(guardado.partidas)) {
+      const base = borradorVacio();
+      setB({
+        cliente: { ...base.cliente, ...guardado.cliente },
+        extras: { ...base.extras, ...guardado.extras, otros: guardado.extras?.otros ?? [] },
+        desglosado: !!guardado.desglosado,
+        partidas: guardado.partidas.map((p) => {
+          const actual = tipos.find((t) => t.id === p.tipo?.id);
+          return actual ? { ...p, tipo: { ...actual } } : p;
+        }),
+      });
+    }
+    setListo(true);
+    // Solo al abrir la pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Guardar el borrador mientras escribe.
+  useEffect(() => {
+    if (listo) escribir(CLAVES.borrador, b);
+  }, [b, listo]);
+
+  useEffect(() => {
+    if (agregada.current) {
+      agregada.current = false;
+      ultimaPartida.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [b.partidas.length]);
+
+  const totales = useMemo(
+    () => calcularTotales(b.partidas, b.extras, negocio ?? { itbisActivo: false, itbisPct: 0, anticipoPct: 0 }),
+    [b.partidas, b.extras, negocio],
+  );
+
+  const setCliente = (c: Partial<Cliente>) => setB((x) => ({ ...x, cliente: { ...x.cliente, ...c } }));
+  const setExtras = (e: Partial<Extras>) => setB((x) => ({ ...x, extras: { ...x.extras, ...e } }));
+  const setPartida = (i: number, p: Partida) => setB((x) => ({ ...x, partidas: x.partidas.map((q, j) => (j === i ? p : q)) }));
+
+  function agregarPartida() {
+    const tipo = tipos[0];
+    if (!tipo) return;
+    agregada.current = true;
+    setB((x) => ({
+      ...x,
+      partidas: [...x.partidas, { id: nuevoId(), tipo: { ...tipo }, descripcion: "", modo: "medidas", m2: "", largo: "", ancho: "", metros: "" }],
+    }));
+  }
+
+  function generar() {
+    const errs: string[] = [];
+    if (!b.cliente.nombre.trim()) errs.push("Escribe el nombre del cliente.");
+    if (b.partidas.length === 0) errs.push("Agrega por lo menos una partida.");
+    else if (b.partidas.some((p) => cantidadPartida(p) <= 0)) errs.push("Hay partidas sin medida. Pon la medida o quítalas.");
+    setErrores(errs);
+    if (errs.length) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const c = crearCotizacion(b);
+    if (!c) return;
+    borrar(CLAVES.borrador);
+    avisar(`Cotización ${c.numero} guardada`);
+    router.push(`/cotizacion/${c.id}?nueva=1`);
+  }
+
+  if (!listo || !negocio) return null;
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <main className="pb-60">
+      <Encabezado
+        titulo="Nueva cotización"
+        subtitulo={negocio.nombre}
+        accion={
+          borradorTieneDatos(b) ? (
+            <button type="button" onClick={() => setConfirmarLimpiar(true)} className="min-h-12 rounded-xl px-3 text-[15px] font-semibold text-slate-500 active:bg-slate-100">
+              Empezar de nuevo
+            </button>
+          ) : undefined
+        }
+      />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      {errores.length > 0 && (
+        <div role="alert" className="mx-4 mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-[15px] text-red-700">
+          {errores.map((e) => (
+            <p key={e}>• {e}</p>
+          ))}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+      )}
+
+      <Tarjeta titulo="Cliente">
+        <Campo etiqueta="Nombre del cliente">{(id) => <Texto id={id} valor={b.cliente.nombre} onValor={(v) => setCliente({ nombre: v })} placeholder="Ej. Juan Pérez" autoComplete="off" />}</Campo>
+        <Campo etiqueta="WhatsApp del cliente">
+          {(id) => <Texto id={id} type="tel" inputMode="tel" valor={b.cliente.telefono} onValor={(v) => setCliente({ telefono: v })} placeholder="809-555-1234" autoComplete="off" />}
+        </Campo>
+        <Campo etiqueta="Dirección o sector">{(id) => <Texto id={id} valor={b.cliente.direccion} onValor={(v) => setCliente({ direccion: v })} placeholder="Ej. Los Prados, Santo Domingo" />}</Campo>
+        <Campo etiqueta="Nota (opcional)" className="mb-0">
+          {(id) => <AreaTexto id={id} filas={2} valor={b.cliente.nota} onValor={(v) => setCliente({ nota: v })} placeholder="Ej. Trabajo en segundo piso" />}
+        </Campo>
+      </Tarjeta>
+
+      <Tarjeta titulo="Partidas">
+        {tipos.length === 0 ? (
+          <p className="text-[15px] text-slate-600">
+            No tienes tipos de trabajo.{" "}
+            <Link href="/negocio#tipos" className="font-semibold text-primario underline">
+              Agrégalos en Mi negocio
+            </Link>
+            .
+          </p>
+        ) : (
+          <>
+            {b.partidas.length === 0 && <p className="mb-3 text-[15px] text-slate-500">Agrega cada área que vas a trabajar: techo de la sala, pared del cuarto…</p>}
+            {b.partidas.map((p, i) => (
+              <div key={p.id} ref={i === b.partidas.length - 1 ? ultimaPartida : undefined}>
+                <PartidaEditor
+                  partida={p}
+                  indice={i}
+                  tipos={tipos}
+                  moneda={negocio.moneda}
+                  onCambio={(np) => setPartida(i, np)}
+                  onBorrar={() => setB((x) => ({ ...x, partidas: x.partidas.filter((q) => q.id !== p.id) }))}
+                />
+              </div>
+            ))}
+            <BotonAgregar onClick={agregarPartida}>Agregar partida</BotonAgregar>
+          </>
+        )}
+      </Tarjeta>
+
+      <Tarjeta titulo="Extras">
+        <Campo etiqueta={`Transporte (${negocio.moneda})`}>{(id) => <NumeroTexto id={id} valor={b.extras.transporte} onValor={(v) => setExtras({ transporte: v })} placeholder="0" />}</Campo>
+
+        <p className="mb-1 text-[15px] font-semibold text-slate-700">Otros cargos</p>
+        {b.extras.otros.map((o, i) => (
+          <div key={o.id} className="mb-2 flex items-center gap-2">
+            <Texto
+              aria-label={`Descripción del cargo ${i + 1}`}
+              valor={o.descripcion}
+              onValor={(v) => setExtras({ otros: b.extras.otros.map((x) => (x.id === o.id ? { ...x, descripcion: v } : x)) })}
+              placeholder="Ej. Andamio"
+              className="flex-[3]"
+            />
+            <NumeroTexto
+              aria-label={`Monto del cargo ${i + 1}`}
+              valor={o.monto}
+              onValor={(v) => setExtras({ otros: b.extras.otros.map((x) => (x.id === o.id ? { ...x, monto: v } : x)) })}
+              placeholder="0"
+              className="flex-[2]"
+            />
+            <button
+              type="button"
+              aria-label="Quitar cargo"
+              onClick={() => setExtras({ otros: b.extras.otros.filter((x) => x.id !== o.id) })}
+              className="flex h-12 w-10 shrink-0 items-center justify-center rounded-lg text-slate-400 active:bg-red-50 active:text-red-600"
+            >
+              <Icono d={ICONOS.basura} />
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => setExtras({ otros: [...b.extras.otros, { id: nuevoId(), descripcion: "", monto: "" }] })}
+          className="mb-4 min-h-12 text-[15px] font-semibold text-primario"
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+          + Agregar otro cargo
+        </button>
+
+        <p className="mb-1 text-[15px] font-semibold text-slate-700">Descuento</p>
+        <div className="flex items-center gap-2">
+          <div className="w-36 shrink-0">
+            <Segmentado
+              etiqueta="Tipo de descuento"
+              valor={b.extras.descuentoTipo}
+              onCambio={(v) => setExtras({ descuentoTipo: v })}
+              opciones={[
+                { valor: "monto", texto: negocio.moneda },
+                { valor: "pct", texto: "%" },
+              ]}
+            />
+          </div>
+          <NumeroTexto aria-label="Valor del descuento" valor={b.extras.descuentoValor} onValor={(v) => setExtras({ descuentoValor: v })} placeholder="0" />
+        </div>
+      </Tarjeta>
+
+      <Tarjeta>
+        <Interruptor
+          activo={b.desglosado}
+          onCambio={(v) => setB((x) => ({ ...x, desglosado: v }))}
+          etiqueta="Mostrar precio desglosado"
+          ayuda={b.desglosado ? "El cliente verá materiales y mano de obra por separado." : "El cliente verá solo el total de cada partida."}
+        />
+      </Tarjeta>
+
+      <ResumenBar
+        t={totales}
+        moneda={negocio.moneda}
+        itbisActivo={negocio.itbisActivo}
+        itbisPct={negocio.itbisPct}
+        anticipoPct={negocio.anticipoPct}
+        textoBoton="Crear PDF"
+        onBoton={generar}
+      />
+
+      <Dialogo
+        abierto={confirmarLimpiar}
+        titulo="¿Empezar una cotización nueva?"
+        mensaje="Se borra lo que tienes escrito en esta cotización. Las que ya guardaste no se tocan."
+        textoConfirmar="Sí, empezar de nuevo"
+        peligro
+        onCancelar={() => setConfirmarLimpiar(false)}
+        onConfirmar={() => {
+          setB(borradorVacio());
+          setErrores([]);
+          setConfirmarLimpiar(false);
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    </main>
   );
 }
