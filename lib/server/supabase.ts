@@ -40,6 +40,8 @@ export function explicarError(e: unknown): string {
   const msg = String(err.message ?? "");
   if (err.code === "PGRST205" || err.code === "42P01" || /could not find the table|does not exist|schema cache/i.test(msg))
     return "Faltan las tablas en Supabase: corre supabase/schema.sql en el SQL Editor.";
+  if (err.code === "42501" || /permission denied/i.test(msg))
+    return "Supabase no deja que el servidor use las tablas. Corre otra vez supabase/schema.sql completo (al final trae los permisos).";
   if (/invalid api key|jwt|unauthorized|no api key|forbidden/i.test(msg) || err.code === "401")
     return "La clave SUPABASE_SERVICE_ROLE_KEY no es válida. Copia de nuevo la Secret key (sb_secret_...) y haz Redeploy.";
   if (/fetch failed|enotfound|getaddrinfo|network/i.test(msg) || e instanceof TypeError)

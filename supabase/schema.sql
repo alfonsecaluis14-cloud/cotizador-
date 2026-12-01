@@ -37,3 +37,9 @@ alter table public.activaciones      enable row level security;
 alter table public.intentos_fallidos enable row level security;
 
 revoke all on public.licencias, public.activaciones, public.intentos_fallidos from anon, authenticated;
+
+-- Permisos para el servidor (clave secreta / service_role).
+-- Los proyectos nuevos de Supabase ya no los dan solos.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.licencias, public.activaciones, public.intentos_fallidos to service_role;
+grant usage, select on all sequences in schema public to service_role;
