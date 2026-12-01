@@ -8,8 +8,14 @@ import { WHATSAPP_VENTAS } from "@/lib/licencias";
 /* ------------------------------------------------------------------ */
 /*  Cambia aquí el precio y los textos de venta                        */
 /* ------------------------------------------------------------------ */
-const PRECIO = "US$20";
-const MENSAJE_COMPRA = `Hola, quiero comprar el Cotizador Pro (${PRECIO}, acceso de por vida)`;
+const PRECIO_USD = 35;
+/** Tasa del dólar para mostrar el precio en pesos. Cámbiala cuando suba o baje. */
+const TASA_DOLAR = 61.5;
+const PRECIO = `US$${PRECIO_USD}`;
+/** Precio en pesos, redondeado a los RD$50 más cercanos (35 × 61.5 = 2,152.50 → RD$2,150). */
+const PRECIO_RD = `RD$${(Math.round((PRECIO_USD * TASA_DOLAR) / 50) * 50).toLocaleString("en-US")}`;
+const PRECIO_DOBLE = `${PRECIO} (${PRECIO_RD})`;
+const MENSAJE_COMPRA = `Hola, quiero comprar el Cotizador Pro (${PRECIO_DOBLE}, acceso de por vida)`;
 const MENSAJE_DUDA = "Hola, tengo una pregunta sobre el Cotizador Pro";
 
 /**
@@ -37,7 +43,7 @@ export const metadata: Metadata = {
   description: "Haz cotizaciones de Sheetrock desde el celular, con tu logo, y mándalas en PDF por WhatsApp. Pago único, acceso de por vida.",
   openGraph: {
     title: "Cotizador Pro: cotiza Sheetrock en 1 minuto",
-    description: `Cotizaciones con tu logo en PDF, directo a WhatsApp. Pago único de ${PRECIO}.`,
+    description: `Cotizaciones con tu logo en PDF, directo a WhatsApp. Pago único de ${PRECIO_DOBLE}.`,
     type: "website",
   },
 };
@@ -132,13 +138,13 @@ const FUNCIONES = [
 
 const PASOS_COMPRA = [
   { t: "Escríbenos", d: "Toca “Comprar”. El mensaje de WhatsApp ya va escrito." },
-  { t: "Paga", d: `${PRECIO} una sola vez. Te pasamos los datos de pago.` },
+  { t: "Paga", d: `${PRECIO_DOBLE} una sola vez. Te pasamos los datos de pago.` },
   { t: "Recibe tu código", d: "Te llega el link y tu código personal por WhatsApp." },
   { t: "Cotiza", d: "Pones el código, tu logo y tus precios. Listo." },
 ];
 
 const PREGUNTAS = [
-  { p: "¿Es un pago mensual?", r: `No. Pagas ${PRECIO} una sola vez y lo usas para siempre.` },
+  { p: "¿Es un pago mensual?", r: `No. Pagas ${PRECIO_DOBLE} una sola vez y lo usas para siempre.` },
   { p: "¿Tengo que descargar algo?", r: "No hace falta tienda de apps. Abres un link y la instalas en tu pantalla de inicio con un toque. Funciona en Android y en iPhone." },
   { p: "¿Necesito internet en la obra?", r: "No. Una vez instalada, abre y cotiza sin internet. Solo necesitas señal para mandar el PDF por WhatsApp." },
   { p: "¿Puedo poner mis propios precios?", r: "Sí. Trae precios de ejemplo para que veas cómo funciona y tú pones los tuyos: por m² o por metro lineal, con tu % de desperdicio." },
@@ -355,6 +361,7 @@ export default function Comprar() {
             <div className="rounded-[calc(1.25rem-2px)] bg-[#0f1b2e] p-7 text-center">
               <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Acceso de por vida</p>
               <p className="mt-4 text-7xl font-black tracking-tight">{PRECIO}</p>
+              <p className="mt-1 text-2xl font-extrabold text-orange-400">≈ {PRECIO_RD}</p>
               <p className="mt-2 font-semibold text-white/60">Un solo pago. Sin mensualidades.</p>
               <ul className="mt-7 space-y-3 text-left text-[17px] text-white/80">
                 {[
@@ -421,7 +428,7 @@ export default function Comprar() {
         <h2 className="mx-auto max-w-2xl text-4xl font-black leading-[1.08] tracking-[-0.02em] md:text-5xl">
           Tu próxima cotización, <span className={TEXTO_DEGRADADO}>en un minuto</span>.
         </h2>
-        <p className="mt-4 text-lg text-white/60">{PRECIO} una sola vez. Lo usas para siempre.</p>
+        <p className="mt-4 text-lg text-white/60">{PRECIO_DOBLE} una sola vez. Lo usas para siempre.</p>
         <BotonComprar className="mt-8 w-full max-w-sm" />
       </section>
 
