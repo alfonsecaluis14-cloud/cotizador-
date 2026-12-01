@@ -96,11 +96,11 @@ function BotonComprar({ texto = `Comprar ${NOMBRE_APP} · ${PRECIO}`, className 
   );
 }
 
-/** PDF real generado por la app (public/venta/pdf-ejemplo.webp). */
+/** PDF real generado por la app (public/venta/pdf-ejemplo-obrix.webp). */
 function PdfDemo() {
   return (
     <div className="mx-auto w-full max-w-md -rotate-1 overflow-hidden rounded-xl bg-white shadow-2xl shadow-black/60 ring-1 ring-white/10">
-      <Image src="/venta/pdf-ejemplo.webp" alt="Ejemplo de cotización en PDF con logo, partidas, total y anticipo" width={900} height={722} className="h-auto w-full" />
+      <Image src="/venta/pdf-ejemplo-obrix.webp" alt="Ejemplo de cotización en PDF con logo, partidas, total y anticipo" width={900} height={727} className="h-auto w-full" />
     </div>
   );
 }
@@ -111,9 +111,9 @@ function idYoutube(url: string): string | null {
 }
 
 const CAPTURAS = [
-  { src: "/venta/app-partidas.webp", t: "Cotiza con adicionales", d: "Escoges el servicio, pones la medida y marcas los adicionales: pintura, luces LED, cornisa…" },
-  { src: "/venta/app-factura.webp", t: "De cotización a factura", d: "Te aprobaron: la conviertes en factura y anotas cada pago con su recibo." },
-  { src: "/venta/app-historial.webp", t: "Tu historial", d: "Qué enviaste, qué te aprobaron, qué cobraste y qué te deben." },
+  { src: "/venta/app-partidas-obrix.webp", t: "Cotiza con adicionales", d: "Escoges el servicio, pones la medida y marcas los adicionales: pintura, luces LED, cornisa…" },
+  { src: "/venta/app-factura-obrix.webp", t: "De cotización a factura", d: "Te aprobaron: la conviertes en factura y anotas cada pago con su recibo." },
+  { src: "/venta/app-historial-obrix.webp", t: "Tu historial", d: "Qué enviaste, qué te aprobaron, qué cobraste y qué te deben." },
 ];
 
 const ANTES_AHORA: [string, string][] = [
@@ -279,7 +279,7 @@ export default function Comprar() {
         <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Lo mejor de Obrix</p>
         <h2 className="mt-4 max-w-2xl text-4xl font-black leading-[1.08] tracking-[-0.02em] md:text-5xl">Una cotización que se ve de empresa grande</h2>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/60">
-          Tu cliente recibe esto en su WhatsApp, antes de que tú te vayas de la obra: tu logo, cada trabajo con su medida y su material, el total, el anticipo y tus condiciones. Se lee bien en el celular y se puede imprimir.
+          Tu cliente recibe esto en su WhatsApp, antes de que tú te vayas de la obra: tu logo, cada trabajo con su medida y sus adicionales, el total, el anticipo y tus condiciones. Se lee bien en el celular y se puede imprimir.
         </p>
         <div className="mt-10 grid items-center gap-10 md:grid-cols-[1fr_1.1fr]">
           <PdfDemo />
