@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { ALFABETO_CODIGO, decidirAcceso, estadoLocal, estaVencida, generarCodigo, hoyRD, normalizarCodigo } from "./licencias";
+
+const lic = { activa: true, vence_el: null, max_dispositivos: 2 };
+const base = { licencia: lic, dispositivos: [] as string[], dispositivoId: "d1", registrar: true, hoy: "2026-12-01" };
+
+describe("códigos", () => {
+  it("genera CP-XXXX-XXXX sin O, 0, I, 1", () => {
+    for (let i = 0; i < 200; i++) {
+      const c = generarCodigo((m) => Math.floor(Math.random() * m));
+      expect(c).toMatch(/^CP-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+    }
+    expect(ALFABETO_CODIGO).not.toMatch(/[O0I1]/);
+  });
+  it("normaliza lo que escribe el usuario", () => {
+    expect(normalizarCodigo("cp-abcd-2345")).toBe("CP-ABCD-2345");
+    expect(normalizarCodigo(" cp abcd 2345 ")).toBe("CP-ABCD-2345");
+    expect(normalizarCodigo("ABCD2345")).toBe("CP-ABCD-2345");
+    expect(normalizarCodigo("CP-ABC")).toBeNull();
+    expect(normalizarCodigo("")).toBeNull();
+  });
+});
+
+describe("decidirAcceso", () => {
+  it("código que no existe", () => expect(decidirAcceso({ ...base, licencia: null })).toEqual({ ok: false, motivo: "no_existe" }));
+  it("desactivado", () => expect(decidirAcceso({ ...base, licencia: { ...lic, activa: false } })).toEqual({ ok: false, motivo: "inactiva" }));
+  it("vencido ayer, válido hoy", () => {
+    expect(decidirAcceso({ ...base, licencia: { ...lic, vence_el: "2026-11-30" } })).toEqual({ ok: false, motivo: "vencida" });
+    expect(decidirAcceso({ ...base, licencia: { ...lic, vence_el: "2026-12-01" } }).ok).toBe(true);
+  });
+  it("registra dispositivo nuevo si hay cupo", () => expect(decidirAcceso({ ...base, dispositivos: ["x"] })).toEqual({ ok: true, registrarNuevo: true }));
+  it("no pasa del máximo de dispositivos", () =>
+    expect(decidirAcceso({ ...base, dispositivos: ["x", "y"] })).toEqual({ ok: false, motivo: "max_dispositivos" }));
+  it("un dispositivo ya registrado siempre vuelve a entrar", () =>
+    expect(decidirAcceso({ ...base, dispositivos: ["x", "d1", "y"] })).toEqual({ ok: true, registrarNuevo: false }));
+  it("verificar no registra dispositivos nuevos", () =>
+    expect(decidirAcceso({ ...base, registrar: false })).toEqual({ ok: false, motivo: "dispositivo_no_registrado" }));
+});
+
+describe("estadoLocal", () => {
+  const ahora = new Date("2026-12-01T12:00:00Z").getTime();
+  const hace = (dias: number) => new Date(ahora - dias * 86_400_000).toISOString();
+  it("sin código", () => expect(estadoLocal(null, ahora)).toBe("activar"));
+  it("menos de 7 días: usar sin verificar", () => expect(estadoLocal(hace(6.9), ahora)).toBe("usar"));
+  it("7 a 14 días: usar y verificar si hay internet", () => expect(estadoLocal(hace(10), ahora)).toBe("usar_y_verificar"));
+  it("más de 14 días: verificar sí o sí", () => expect(estadoLocal(hace(15), ahora)).toBe("verificar_ya"));
+  it("fecha en el futuro: verificar", () => expect(estadoLocal(hace(-3), ahora)).toBe("verificar_ya"));
+});
+
+describe("fechas", () => {
+  it("hoy en RD (UTC-4)", () => expect(hoyRD(new Date("2026-12-02T02:00:00Z"))).toBe("2026-12-01"));
+  it("sin vencimiento nunca vence", () => expect(estaVencida(null, "2099-01-01")).toBe(false));
+});

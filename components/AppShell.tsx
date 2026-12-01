@@ -2,10 +2,22 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { Activacion } from "./Activacion";
 import { useApp } from "./AppProvider";
 import { BottomNav } from "./BottomNav";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const ruta = usePathname();
+  // El panel de administrador no lleva código de acceso ni menú de la app.
+  if (ruta.startsWith("/admin")) return <>{children}</>;
+  return (
+    <Activacion>
+      <AppInterna>{children}</AppInterna>
+    </Activacion>
+  );
+}
+
+function AppInterna({ children }: { children: React.ReactNode }) {
   const { cargado, negocioListo, aviso } = useApp();
   const ruta = usePathname();
   const router = useRouter();

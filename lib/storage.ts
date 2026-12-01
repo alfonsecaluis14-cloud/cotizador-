@@ -68,3 +68,9 @@ export function validarRespaldo(datos: unknown): Respaldo | null {
     borrador: r.borrador ?? null,
   };
 }
+
+/** Claves de la licencia. No se incluyen en el respaldo ni se borran nunca con las cotizaciones. */
+export const CLAVES_LICENCIA = {
+  licencia: "cp_licencia",
+  dispositivo: "cp_dispositivo",
+} as const;
