@@ -38,6 +38,8 @@ export function explicarError(e: unknown): string {
   if (e instanceof ErrorConfig) return e.message;
   const err = (e ?? {}) as { message?: string; code?: string; cause?: unknown };
   const msg = String(err.message ?? "");
+  if (err.code === "PGRST204" || err.code === "42703" || /could not find the '.+' column|column .+ does not exist/i.test(msg))
+    return "Falta actualizar la base de datos (columna nueva). Corre otra vez supabase/schema.sql completo en el SQL Editor de Supabase.";
   if (err.code === "PGRST205" || err.code === "42P01" || /could not find the table|does not exist|schema cache/i.test(msg))
     return "Faltan las tablas en Supabase: corre supabase/schema.sql en el SQL Editor.";
   if (err.code === "42501" || /permission denied/i.test(msg))

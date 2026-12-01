@@ -3,20 +3,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { DemoApp } from "@/components/venta/DemoApp";
 import { ProgresoScroll } from "@/components/venta/ProgresoScroll";
-import { WHATSAPP_VENTAS } from "@/lib/licencias";
+import { INCLUYE_TEXTO, MENSAJE_COMPRA, PAGO_UNICO_TEXTO, PRECIO_CON_PESOS, PRECIO_RD_TEXTO, PRECIO_TEXTO, WHATSAPP_VENTAS } from "@/lib/config";
 import { OFICIOS } from "@/lib/oficios";
 
 /* ------------------------------------------------------------------ */
-/*  Cambia aquí el precio y los textos de venta                        */
+/*  El PRECIO se cambia en lib/config.ts (un solo lugar para toda la app) */
 /* ------------------------------------------------------------------ */
-const PRECIO_USD = 35;
-/** Tasa del dólar para mostrar el precio en pesos. Cámbiala cuando suba o baje. */
-const TASA_DOLAR = 61.5;
-const PRECIO = `US$${PRECIO_USD}`;
-/** Precio en pesos, redondeado a los RD$50 más cercanos (35 × 61.5 = 2,152.50 → RD$2,150). */
-const PRECIO_RD = `RD$${(Math.round((PRECIO_USD * TASA_DOLAR) / 50) * 50).toLocaleString("en-US")}`;
-const PRECIO_DOBLE = `${PRECIO} (${PRECIO_RD})`;
-const MENSAJE_COMPRA = `Hola, quiero comprar el Cotizador Pro de por vida: ${PRECIO_DOBLE}`;
+const PRECIO = PRECIO_TEXTO;
+const PRECIO_RD = PRECIO_RD_TEXTO;
+const PRECIO_DOBLE = PRECIO_CON_PESOS;
 const MENSAJE_DUDA = "Hola, tengo una pregunta sobre el Cotizador Pro";
 
 /**
@@ -384,8 +379,9 @@ export default function Comprar() {
             <div className="rounded-[calc(1.25rem-2px)] bg-[#0f1b2e] p-7 text-center">
               <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Acceso de por vida</p>
               <p className="mt-4 text-7xl font-black tracking-tight">{PRECIO}</p>
-              <p className="mt-1 text-2xl font-extrabold text-orange-400">≈ {PRECIO_RD}</p>
-              <p className="mt-2 font-semibold text-white/60">Un solo pago. Sin mensualidades.</p>
+              {PRECIO_RD && <p className="mt-1 text-2xl font-extrabold text-orange-400">≈ {PRECIO_RD}</p>}
+              <p className="mt-2 font-semibold text-white/60">{PAGO_UNICO_TEXTO}. Sin mensualidades.</p>
+              <p className="mt-1 text-sm text-white/50">{INCLUYE_TEXTO}</p>
               <ul className="mt-7 space-y-3 text-left text-[17px] text-white/80">
                 {[
                   "Cotizaciones ilimitadas",

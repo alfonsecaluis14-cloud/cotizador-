@@ -66,3 +66,22 @@ describe("link personal", async () => {
     expect(mensajeBienvenida({ nombre: "Pedro Pérez", codigo: "CP-ABCD-2345", link: "https://app.com" })).toContain("https://app.com/?codigo=CP-ABCD-2345");
   });
 });
+
+describe("precio y monto pagado", async () => {
+  const { leerMonto } = await import("./licencias");
+  const cfg = await import("./config");
+  it("precio en un solo lugar", () => {
+    expect(cfg.PRECIO_USD).toBe(70);
+    expect(cfg.PRECIO_TEXTO).toBe("US$70");
+    expect(cfg.PRECIO_LINEA).toBe("US$70 · Pago único · Sin mensualidades");
+    expect(cfg.MENSAJE_PEDIR_CODIGO).toBe("Hola, quiero el Cotizador Pro (US$70, pago único)");
+  });
+  it("monto pagado", () => {
+    expect(leerMonto(undefined, 70)).toBe(70);
+    expect(leerMonto("", 70)).toBe(70);
+    expect(leerMonto("55", 70)).toBe(55);
+    expect(leerMonto("US$ 49.999", 70)).toBe(50);
+    expect(leerMonto(-5, 70)).toBe(0);
+    expect(leerMonto("abc", 70)).toBe(0);
+  });
+});

@@ -1,0 +1,48 @@
+/**
+ * PRECIO Y TEXTOS DE VENTA: cámbialos aquí y se actualizan en toda la app
+ * (activación, código vencido, mensajes de WhatsApp, página de venta y /admin).
+ *
+ * También puedes cambiar el precio sin tocar código, con variables en Vercel
+ * (Settings → Environment Variables) y luego Redeploy:
+ *   NEXT_PUBLIC_PRECIO_USD=70
+ *   NEXT_PUBLIC_PRECIO_RD=RD$4,300      (déjala vacía para no mostrar pesos)
+ */
+
+function numeroEnv(valor: string | undefined, porDefecto: number): number {
+  const n = Number(valor);
+  return Number.isFinite(n) && n > 0 ? n : porDefecto;
+}
+
+/** Precio en dólares (número). */
+export const PRECIO_USD = numeroEnv(process.env.NEXT_PUBLIC_PRECIO_USD, 70);
+
+/** "US$70" */
+export const PRECIO_TEXTO = `US$${PRECIO_USD.toLocaleString("en-US")}`;
+
+export const PAGO_UNICO_TEXTO = "Pago único";
+export const SIN_MENSUALIDADES_TEXTO = "Sin mensualidades";
+
+/**
+ * Precio en pesos, solo como texto (opcional). null = no se muestra.
+ * Referencia: 70 × ~61.5 = 4,305 → RD$4,300 (tasa de inicios de diciembre de 2026).
+ */
+export const PRECIO_RD_TEXTO: string | null =
+  process.env.NEXT_PUBLIC_PRECIO_RD !== undefined ? process.env.NEXT_PUBLIC_PRECIO_RD.trim() || null : "RD$4,300";
+
+/** "US$70 (RD$4,300)" o "US$70" */
+export const PRECIO_CON_PESOS = PRECIO_RD_TEXTO ? `${PRECIO_TEXTO} (${PRECIO_RD_TEXTO})` : PRECIO_TEXTO;
+
+/** "US$70 · Pago único · Sin mensualidades" */
+export const PRECIO_LINEA = `${PRECIO_TEXTO} · ${PAGO_UNICO_TEXTO} · ${SIN_MENSUALIDADES_TEXTO}`;
+
+/** Lo que incluye, en una línea corta. */
+export const INCLUYE_TEXTO = "Cotizaciones de cualquier servicio, facturas ilimitadas, pagos y envío por WhatsApp.";
+
+/** Tu WhatsApp de ventas (con el 1 delante). */
+export const WHATSAPP_VENTAS = "18097568318";
+
+/** Mensaje para pedir el código desde la app. */
+export const MENSAJE_PEDIR_CODIGO = `Hola, quiero el Cotizador Pro (${PRECIO_TEXTO}, pago único)`;
+
+/** Mensaje del botón comprar de la página de venta. */
+export const MENSAJE_COMPRA = MENSAJE_PEDIR_CODIGO;

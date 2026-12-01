@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LicenciaAdmin } from "@/app/api/admin/licencias/route";
 import { Boton, Campo, Dialogo, ICONOS, Icono, Interruptor, Texto } from "@/components/ui";
 import { formatoFecha } from "@/lib/calculos";
+import { PRECIO_TEXTO, PRECIO_USD } from "@/lib/config";
 import { hoyRD, mensajeBienvenida } from "@/lib/licencias";
 import { linkWhatsApp } from "@/lib/whatsapp";
 
@@ -94,12 +95,46 @@ function AccionesMensaje({ l }: { l: LicenciaAdmin }) {
   );
 }
 
+/** Monto pagado de una licencia (la columna puede faltar si no se corrió el SQL nuevo). */
+function montoDe(l: LicenciaAdmin): number {
+  const n = Number(l.monto_pagado ?? 0);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function usd(n: number): string {
+  return `US$${n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+}
+
+/** Campo que guarda al salir (no en cada tecla). */
+function MontoEditable({ id, valor, onGuardar }: { id: string; valor: number; onGuardar: (n: number) => void }) {
+  const [txt, setTxt] = useState(String(valor));
+  useEffect(() => setTxt(String(valor)), [valor]);
+  const guardar = () => {
+    const n = Math.max(0, Number(txt) || 0);
+    if (n !== valor) onGuardar(n);
+  };
+  return (
+    <Texto
+      id={id}
+      type="number"
+      inputMode="decimal"
+      min={0}
+      step="0.01"
+      valor={txt}
+      onValor={setTxt}
+      onBlur={guardar}
+      onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
+    />
+  );
+}
+
 function CrearLicencia({ onCreada }: { onCreada: (l: LicenciaAdmin) => void }) {
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [max, setMax] = useState("1");
   const [vence, setVence] = useState("");
   const [notas, setNotas] = useState("");
+  const [monto, setMonto] = useState(String(PRECIO_USD));
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
   return (
@@ -111,13 +146,14 @@ function CrearLicencia({ onCreada }: { onCreada: (l: LicenciaAdmin) => void }) {
         try {
           const { licencia } = await api<{ licencia: LicenciaAdmin }>("/api/admin/licencias", {
             method: "POST",
-            body: JSON.stringify({ nombre, telefono, max_dispositivos: Number(max), vence_el: vence || null, notas }),
+            body: JSON.stringify({ nombre, telefono, max_dispositivos: Number(max), vence_el: vence || null, notas, monto_pagado: monto }),
           });
           setNombre("");
           setTelefono("");
           setMax("1");
           setVence("");
           setNotas("");
+          setMonto(String(PRECIO_USD));
           onCreada(licencia);
         } catch (err) {
           setError((err as Error).message);
@@ -129,6 +165,9 @@ function CrearLicencia({ onCreada }: { onCreada: (l: LicenciaAdmin) => void }) {
       <div className="grid gap-x-3 sm:grid-cols-2">
         <Campo etiqueta="Nombre del instalador *">{(id) => <Texto id={id} valor={nombre} onValor={setNombre} placeholder="Ej. Pedro Martínez" />}</Campo>
         <Campo etiqueta="WhatsApp">{(id) => <Texto id={id} type="tel" inputMode="tel" valor={telefono} onValor={setTelefono} placeholder="809-555-1234" />}</Campo>
+        <Campo etiqueta="Monto pagado (US$)" ayuda={`Precio normal: ${PRECIO_TEXTO}. Cámbialo si hiciste descuento.`}>
+          {(id) => <Texto id={id} type="number" inputMode="decimal" min={0} step="0.01" valor={monto} onValor={setMonto} />}
+        </Campo>
         <Campo etiqueta="Máximo de celulares">
           {(id) => <Texto id={id} type="number" inputMode="numeric" min={1} max={20} valor={max} onValor={setMax} />}
         </Campo>
@@ -165,6 +204,7 @@ function FilaLicencia({ l, onCambio, onLiberar }: { l: LicenciaAdmin; onCambio: 
         <p className="mt-1 text-sm text-slate-500">
           {usados}/{l.max_dispositivos} celulares · {ultimo ? `usado ${hace(ultimo)}` : "sin usar"}
           {l.vence_el && ` · vence ${formatoFecha(l.vence_el + "T12:00:00")}`}
+          {montoDe(l) > 0 && ` · pagó ${usd(montoDe(l))}`}
         </p>
       </button>
 
@@ -216,6 +256,12 @@ function FilaLicencia({ l, onCambio, onLiberar }: { l: LicenciaAdmin; onCambio: 
             )}
           </div>
 
+          <div className="mb-3">
+            <Campo etiqueta="Monto pagado (US$)" className="mb-0">
+              {(id) => <MontoEditable id={id} valor={montoDe(l)} onGuardar={(n) => onCambio({ monto_pagado: n })} />}
+            </Campo>
+          </div>
+
           {l.telefono && <p className="mb-2 text-sm text-slate-500">WhatsApp: {l.telefono}</p>}
           {l.notas && <p className="mb-2 text-sm italic text-slate-500">{l.notas}</p>}
           <p className="mb-2 text-sm text-slate-500">Creado {formatoFecha(l.creada_el)}</p>
@@ -261,6 +307,8 @@ export default function Admin() {
       activas: lista.filter((l) => l.activa && !(l.vence_el && l.vence_el < hoy)).length,
       usadas7: lista.filter((l) => l.activaciones.some((a) => new Date(a.ultimo_uso).getTime() >= hace7)).length,
       total: lista.length,
+      vendido: lista.reduce((s, l) => s + montoDe(l), 0),
+      pagadas: lista.filter((l) => montoDe(l) > 0).length,
     };
   }, [licencias]);
 
@@ -310,6 +358,13 @@ export default function Admin() {
       )}
 
       <section className="mb-5 grid grid-cols-2 gap-3">
+        <div className="col-span-2 rounded-2xl bg-gradient-to-br from-green-600 to-green-700 p-4 text-white">
+          <p className="text-sm font-semibold text-green-100">Total vendido</p>
+          <p className="text-4xl font-extrabold tracking-tight">{usd(stats.vendido)}</p>
+          <p className="text-sm text-green-100">
+            {stats.pagadas} {stats.pagadas === 1 ? "venta" : "ventas"} · precio actual {PRECIO_TEXTO}
+          </p>
+        </div>
         <div className="rounded-2xl bg-slate-900 p-4 text-white">
           <p className="text-3xl font-extrabold">{stats.activas}</p>
           <p className="text-sm text-slate-300">Licencias activas</p>

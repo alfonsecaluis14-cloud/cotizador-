@@ -2,8 +2,16 @@
 
 /** Sin letras que se confundan: sin O, 0, I, 1. */
 export const ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export const WHATSAPP_VENTAS = "18097568318";
-export const MENSAJE_PEDIR_CODIGO = "Hola, quiero mi código del Cotizador Pro";
+// El WhatsApp de ventas y los mensajes con precio viven en lib/config.ts.
+export { MENSAJE_PEDIR_CODIGO, WHATSAPP_VENTAS } from "./config";
+
+/** Monto pagado válido: 0 a 100,000, con 2 decimales. Si no viene, el valor por defecto. */
+export function leerMonto(v: unknown, porDefecto: number): number {
+  if (v === undefined || v === null || v === "") return porDefecto;
+  const n = Number(String(v).replace(/[^0-9.-]/g, ""));
+  if (!Number.isFinite(n)) return porDefecto;
+  return Math.round(Math.min(100000, Math.max(0, n)) * 100) / 100;
+}
 
 export const DIAS_REVERIFICAR = 7;
 export const DIAS_SIN_INTERNET = 14;

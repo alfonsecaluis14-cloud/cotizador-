@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
-import { generarCodigo } from "@/lib/licencias";
+import { PRECIO_USD } from "@/lib/config";
+import { generarCodigo, leerMonto } from "@/lib/licencias";
 import { esAdmin, noAutorizado } from "@/lib/server/admin";
 import { explicarError, supabaseAdmin } from "@/lib/server/supabase";
 
@@ -14,8 +15,11 @@ export interface LicenciaAdmin {
   vence_el: string | null;
   notas: string;
   creada_el: string;
+  /** En US$. Puede faltar si no se ha corrido el SQL nuevo. */
+  monto_pagado?: number | string | null;
   activaciones: { dispositivo_id: string; activada_el: string; ultimo_uso: string }[];
 }
+
 
 export async function GET() {
   if (!(await esAdmin())) return noAutorizado();
@@ -47,6 +51,7 @@ export async function POST(req: Request) {
     max_dispositivos: Math.min(20, Math.max(1, Math.round(Number(b.max_dispositivos) || 1))),
     vence_el: fechaValida(b.vence_el),
     notas: String(b.notas ?? "").slice(0, 500),
+    monto_pagado: leerMonto(b.monto_pagado, PRECIO_USD),
   };
   let db;
   try {

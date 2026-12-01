@@ -53,3 +53,11 @@ Abre http://localhost:3000. Para verla en tu celular (misma red WiFi), busca la 
 - Los precios guardados con la versión vieja (`planchasPorUnidad`) se convierten solos al abrir la app.
 - `components/FacturaPanel.tsx`: convertir cotización en factura (FAC-0001), registrar pagos y recibos (REC-0001).
   **Sin valor fiscal**: no sustituyen la factura electrónica (e-CF) de la DGII.
+
+## Precio
+
+El precio está en **un solo lugar**: `lib/config.ts` (`PRECIO_USD`, `PRECIO_RD_TEXTO`, "Pago único" y lo que incluye).
+Sale en la activación, en la pantalla de código vencido, en los mensajes de WhatsApp, en la página de venta y en /admin.
+También se puede cambiar sin tocar código con variables en Vercel: `NEXT_PUBLIC_PRECIO_USD` y `NEXT_PUBLIC_PRECIO_RD`
+(vacía = no mostrar pesos), y luego Redeploy. La imagen para compartir (`app/comprar/opengraph-image.png`) tiene el
+precio dibujado: hay que regenerarla si cambia.

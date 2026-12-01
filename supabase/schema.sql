@@ -12,6 +12,9 @@ create table if not exists public.licencias (
   creada_el        timestamptz not null default now()
 );
 
+-- Cuánto pagó cada cliente (en US$), para el total vendido en /admin.
+alter table public.licencias add column if not exists monto_pagado numeric(10,2) not null default 0;
+
 create table if not exists public.activaciones (
   id             bigint generated always as identity primary key,
   codigo         text not null references public.licencias (codigo) on delete cascade on update cascade,

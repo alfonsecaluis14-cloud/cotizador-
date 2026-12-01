@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { guardarLicencia, leerLicencia, llamarLicencia, type LicenciaLocal } from "@/lib/licenciaCliente";
-import { MENSAJE_PEDIR_CODIGO, WHATSAPP_VENTAS, codigoDelLink, estadoLocal, normalizarCodigo, type Motivo } from "@/lib/licencias";
+import { INCLUYE_TEXTO, MENSAJE_PEDIR_CODIGO, PRECIO_LINEA, PRECIO_TEXTO, WHATSAPP_VENTAS } from "@/lib/config";
+import { codigoDelLink, estadoLocal, normalizarCodigo, type Motivo } from "@/lib/licencias";
 import { linkWhatsApp } from "@/lib/whatsapp";
 import { Boton, ICONOS, Icono } from "./ui";
 
@@ -28,6 +29,16 @@ function Pantalla({ children }: { children: React.ReactNode }) {
       <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-primario text-3xl font-black text-white shadow-lg">CP</div>
       {children}
     </main>
+  );
+}
+
+/** "US$70 · Pago único · Sin mensualidades" + lo que incluye. El precio sale de lib/config.ts. */
+function Precio() {
+  return (
+    <div className="mb-3 rounded-xl bg-primario-claro px-4 py-3 text-center">
+      <p className="text-[16px] font-extrabold text-slate-900">{PRECIO_LINEA}</p>
+      <p className="mt-1 text-sm text-slate-600">{INCLUYE_TEXTO}</p>
+    </div>
   );
 }
 
@@ -169,8 +180,11 @@ export function Activacion({ children }: { children: React.ReactNode }) {
         <p className="mt-2 text-center text-[16px] text-slate-600">
           Escríbenos por WhatsApp para renovarlo. <b>Tus cotizaciones, tu negocio y tus precios siguen guardados</b> en este celular.
         </p>
-        <div className="mt-6 flex flex-col gap-2">
-          <BotonWhatsApp mensaje={`Hola, quiero renovar mi código del Cotizador Pro (${cod})`} texto="Renovar por WhatsApp" />
+        <div className="mt-6">
+          <Precio />
+        </div>
+        <div className="flex flex-col gap-2">
+          <BotonWhatsApp mensaje={`Hola, quiero renovar el Cotizador Pro (${PRECIO_TEXTO}, pago único). Mi código era ${cod}`} texto="Renovar por WhatsApp" />
           <Boton variante="secundario" onClick={() => verificar(true)}>
             Ya lo renové, volver a revisar
           </Boton>
@@ -220,6 +234,7 @@ export function Activacion({ children }: { children: React.ReactNode }) {
       </form>
       <div className="mt-8 border-t border-slate-200 pt-6 text-center">
         <p className="mb-3 text-[15px] text-slate-600">¿No tienes código?</p>
+        <Precio />
         <BotonWhatsApp mensaje={MENSAJE_PEDIR_CODIGO} texto="Pedir mi código" />
       </div>
     </Pantalla>
