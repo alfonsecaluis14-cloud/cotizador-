@@ -25,6 +25,15 @@ export function supabaseAdmin(): SupabaseClient {
 }
 
 /** Traduce un error de Supabase a algo que se pueda arreglar. No muestra claves. */
+/** Texto corto con los datos técnicos del error (nunca incluye claves). */
+export function detalleTecnico(e: unknown): string {
+  const err = (e ?? {}) as { message?: string; code?: string; details?: string; hint?: string };
+  const partes = [err.code && `código ${err.code}`, err.message, err.details?.split("\n").find((l) => l.startsWith("Caused by"))]
+    .filter(Boolean)
+    .join(" · ");
+  return partes.slice(0, 220) || "sin detalle";
+}
+
 export function explicarError(e: unknown): string {
   if (e instanceof ErrorConfig) return e.message;
   const err = (e ?? {}) as { message?: string; code?: string; cause?: unknown };

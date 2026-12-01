@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { COOKIE_ADMIN, crearToken, esAdmin, passwordCorrecta } from "@/lib/server/admin";
 import { bloqueadoPorIntentos, registrarFallo } from "@/lib/server/intentos";
-import { diagnosticarConexion, explicarError, ipDe } from "@/lib/server/supabase";
+import { detalleTecnico, diagnosticarConexion, explicarError, ipDe } from "@/lib/server/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     console.error("Supabase:", e);
     const msg = explicarError(e);
     // Si es un problema de conexión, prueba directo y di la causa exacta.
-    const detalle = /servidor de Supabase|Error de Supabase/.test(msg) ? await diagnosticarConexion() : msg;
+    const detalle = /servidor de Supabase|Error de Supabase/.test(msg) ? `${await diagnosticarConexion()} [Detalle: ${detalleTecnico(e)}]` : msg;
     return Response.json({ error: detalle }, { status: 500 });
   }
   const { password } = (await req.json().catch(() => ({}))) as { password?: string };

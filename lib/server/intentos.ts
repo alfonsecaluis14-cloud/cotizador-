@@ -7,9 +7,10 @@ export async function bloqueadoPorIntentos(ip: string): Promise<boolean> {
   const desde = new Date(Date.now() - VENTANA_INTENTOS_MIN * 60_000).toISOString();
   const { count, error } = await supabaseAdmin()
     .from("intentos_fallidos")
-    .select("id", { count: "exact", head: true })
+    .select("id", { count: "exact" }) // GET normal: HEAD esconde los errores
     .eq("ip", ip)
-    .gte("creado_el", desde);
+    .gte("creado_el", desde)
+    .limit(1);
   if (error) throw error;
   return (count ?? 0) >= MAX_INTENTOS;
 }

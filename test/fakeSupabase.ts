@@ -13,10 +13,13 @@ export function crearFakeDb() {
     let conflicto: string[] = [];
     let head = false;
     let uno: "single" | "maybe" | null = null;
+    let limite: number | null = null;
+    let contar = false;
 
     const q = {
       select(_c?: string, opc?: { count?: string; head?: boolean }) {
         head = !!opc?.head;
+        contar = opc?.count === "exact";
         return q;
       },
       insert(f: Fila) { op = "insert"; payload = f; return q; },
@@ -28,6 +31,7 @@ export function crearFakeDb() {
       lt(c: string, v: string) { filtros.push((f) => String(f[c]) < v); return q; },
       maybeSingle() { uno = "maybe"; return q; },
       single() { uno = "single"; return q; },
+      limit(n: number) { limite = n; return q; },
       then(ok: (r: unknown) => unknown, mal?: (e: unknown) => unknown) {
         return Promise.resolve(ejecutar()).then(ok, mal);
       },
@@ -49,6 +53,7 @@ export function crearFakeDb() {
       if (op === "delete") { tablas[tabla] = t.filter((f) => !coinciden.includes(f)); return { data: null, error: null }; }
       if (head) return { data: null, count: coinciden.length, error: null };
       if (uno) return { data: coinciden[0] ?? null, error: null };
+      if (contar) return { data: coinciden.slice(0, limite ?? undefined), count: coinciden.length, error: null };
       return { data: coinciden, error: null };
     }
     return q;
