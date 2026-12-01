@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { generarCodigo } from "@/lib/licencias";
 import { esAdmin, noAutorizado } from "@/lib/server/admin";
-import { supabaseAdmin } from "@/lib/server/supabase";
+import { explicarError, supabaseAdmin } from "@/lib/server/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +28,7 @@ export async function GET() {
     return Response.json({ licencias: data as LicenciaAdmin[] });
   } catch (e) {
     console.error(e);
-    return Response.json({ error: "No se pudo leer Supabase. Revisa las variables y que creaste las tablas." }, { status: 500 });
+    return Response.json({ error: explicarError(e) }, { status: 500 });
   }
 }
 
@@ -48,7 +48,12 @@ export async function POST(req: Request) {
     vence_el: fechaValida(b.vence_el),
     notas: String(b.notas ?? "").slice(0, 500),
   };
-  const db = supabaseAdmin();
+  let db;
+  try {
+    db = supabaseAdmin();
+  } catch (e) {
+    return Response.json({ error: explicarError(e) }, { status: 500 });
+  }
   // Reintenta si por casualidad el código ya existe.
   for (let i = 0; i < 5; i++) {
     const codigo = generarCodigo(randomInt);
@@ -56,7 +61,7 @@ export async function POST(req: Request) {
     if (!error) return Response.json({ licencia: { ...data, activaciones: [] } });
     if (error.code !== "23505") {
       console.error(error);
-      return Response.json({ error: "No se pudo crear el código" }, { status: 500 });
+      return Response.json({ error: explicarError(error) }, { status: 500 });
     }
   }
   return Response.json({ error: "No se pudo crear un código único, intenta de nuevo" }, { status: 500 });

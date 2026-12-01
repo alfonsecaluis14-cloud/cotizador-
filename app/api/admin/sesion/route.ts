@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { COOKIE_ADMIN, crearToken, esAdmin, passwordCorrecta } from "@/lib/server/admin";
 import { bloqueadoPorIntentos, registrarFallo } from "@/lib/server/intentos";
-import { ipDe } from "@/lib/server/supabase";
+import { explicarError, ipDe } from "@/lib/server/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +15,9 @@ export async function POST(req: Request) {
   const ip = ipDe(req);
   try {
     if (await bloqueadoPorIntentos(ip)) return Response.json({ error: "Demasiados intentos. Espera 15 minutos." }, { status: 429 });
-  } catch {
-    return Response.json({ error: "No se pudo conectar con Supabase" }, { status: 500 });
+  } catch (e) {
+    console.error("Supabase:", e);
+    return Response.json({ error: explicarError(e) }, { status: 500 });
   }
   const { password } = (await req.json().catch(() => ({}))) as { password?: string };
   if (typeof password !== "string" || !passwordCorrecta(password)) {
