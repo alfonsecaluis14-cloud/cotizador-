@@ -1,4 +1,4 @@
--- Cotizador Pro: códigos de acceso
+-- Obrix (antes Cotizador Pro): códigos de acceso
 -- Pega todo esto en Supabase → SQL Editor → New query → Run.
 
 create table if not exists public.licencias (

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { guardarLicencia, leerLicencia, llamarLicencia, type LicenciaLocal } from "@/lib/licenciaCliente";
-import { INCLUYE_TEXTO, MENSAJE_PEDIR_CODIGO, PRECIO_LINEA, PRECIO_TEXTO, WHATSAPP_VENTAS } from "@/lib/config";
+import { INCLUYE_TEXTO, MENSAJE_PEDIR_CODIGO, NOMBRE_APP, PRECIO_LINEA, PRECIO_TEXTO, WHATSAPP_VENTAS } from "@/lib/config";
+import { Marca } from "./Marca";
 import { codigoDelLink, estadoLocal, normalizarCodigo, type Motivo } from "@/lib/licencias";
 import { linkWhatsApp } from "@/lib/whatsapp";
 import { Boton, ICONOS, Icono } from "./ui";
@@ -20,13 +21,15 @@ const TEXTO_MOTIVO: Partial<Record<Motivo, string>> = {
   vencida: "Ese código ya venció. Escríbenos por WhatsApp para renovarlo.",
   max_dispositivos: "Este código ya está en uso en el máximo de celulares permitidos. Escríbenos para liberar uno.",
   demasiados_intentos: "Muchos intentos seguidos. Espera 15 minutos e intenta de nuevo.",
-  datos_invalidos: "Escribe el código completo, por ejemplo CP-ABCD-2345.",
+  datos_invalidos: "Escribe el código completo, por ejemplo OBX-ABCD-2345.",
 };
 
-function Pantalla({ children }: { children: React.ReactNode }) {
+function Pantalla({ children, lema = false }: { children: React.ReactNode; lema?: boolean }) {
   return (
     <main className="flex min-h-dvh flex-col justify-center px-6 py-10">
-      <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-primario text-3xl font-black text-white shadow-lg">CP</div>
+      <div className="mb-6">
+        <Marca lema={lema} grande={lema} />
+      </div>
       {children}
     </main>
   );
@@ -95,7 +98,7 @@ export function Activacion({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const l = leerLicencia();
     licencia.current = l;
-    // Link personal: /?codigo=CP-XXXX-XXXX. Se quita de la barra para que no quede a la vista.
+    // Link personal: /?codigo=OBX-XXXX-XXXX (o CP- de los códigos viejos). Se quita de la barra para que no quede a la vista.
     const delLink = codigoDelLink(window.location.search);
     if (window.location.search.includes("codigo=")) {
       const u = new URL(window.location.href);
@@ -184,7 +187,7 @@ export function Activacion({ children }: { children: React.ReactNode }) {
           <Precio />
         </div>
         <div className="flex flex-col gap-2">
-          <BotonWhatsApp mensaje={`Hola, quiero renovar el Cotizador Pro (${PRECIO_TEXTO}, pago único). Mi código era ${cod}`} texto="Renovar por WhatsApp" />
+          <BotonWhatsApp mensaje={`Hola, quiero renovar ${NOMBRE_APP} (${PRECIO_TEXTO}, pago único). Mi código era ${cod}`} texto="Renovar por WhatsApp" />
           <Boton variante="secundario" onClick={() => verificar(true)}>
             Ya lo renové, volver a revisar
           </Boton>
@@ -204,8 +207,8 @@ export function Activacion({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <Pantalla>
-      <h1 className="text-center text-2xl font-extrabold">Activa tu Cotizador</h1>
+    <Pantalla lema>
+      <h1 className="text-center text-2xl font-extrabold">Activa tu cuenta</h1>
       <p className="mt-2 text-center text-[16px] text-slate-600">Escribe el código que te mandamos por WhatsApp.</p>
       {estado.aviso && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-center text-[15px] text-amber-900">{estado.aviso}</p>}
       <form onSubmit={activar} className="mt-6">
@@ -216,7 +219,7 @@ export function Activacion({ children }: { children: React.ReactNode }) {
           id="codigo"
           value={codigo}
           onChange={(e) => setCodigo(e.target.value.toUpperCase())}
-          placeholder="CP-XXXX-XXXX"
+          placeholder="OBX-XXXX-XXXX"
           autoCapitalize="characters"
           autoComplete="off"
           autoCorrect="off"

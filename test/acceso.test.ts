@@ -65,3 +65,15 @@ describe("/api/activar y /api/verificar", () => {
     expect(await pedir(activar, "CP-ABCD-2345", "")).toMatchObject({ ok: false, motivo: "datos_invalidos" });
   });
 });
+
+describe("códigos viejos CP y nuevos OBX conviven", () => {
+  it("un código CP vendido antes sigue activando, aunque se escriba sin prefijo", async () => {
+    expect(await pedir(activar, "CP-ABCD-2345", "celA")).toMatchObject({ ok: true, codigo: "CP-ABCD-2345" });
+    expect(await pedir(verificar, "abcd2345", "celA")).toMatchObject({ ok: true, codigo: "CP-ABCD-2345" });
+  });
+  it("un código OBX nuevo activa", async () => {
+    db.tablas.licencias.push({ codigo: "OBX-WXYZ-6789", nombre: "Ana", activa: true, max_dispositivos: 1, vence_el: null });
+    expect(await pedir(activar, "obx wxyz 6789", "celB")).toMatchObject({ ok: true, codigo: "OBX-WXYZ-6789" });
+    expect(await pedir(activar, "WXYZ6789", "celB")).toMatchObject({ ok: true, codigo: "OBX-WXYZ-6789" });
+  });
+});

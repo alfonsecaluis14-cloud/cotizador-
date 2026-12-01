@@ -50,7 +50,7 @@ export function DemoApp() {
         <span className="h-3 w-3 rounded-full bg-white/15" />
         <span className="h-3 w-3 rounded-full bg-white/15" />
         <span className="h-3 w-3 rounded-full bg-white/15" />
-        <span className="ml-3 text-sm font-semibold text-white/60">Cotizador Pro</span>
+        <span className="ml-3 text-sm font-semibold text-white/60">Obrix</span>
       </div>
 
       <div className="space-y-6 p-5">
@@ -73,7 +73,7 @@ export function DemoApp() {
         </div>
 
         <div>
-          <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-white/50">2 · El Cotizador calcula</p>
+          <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-white/50">2 · Obrix calcula</p>
           <ul className="space-y-3">
             {PASOS.map((p, i) => (
               <li key={p} className="grid grid-cols-[minmax(0,9rem)_1fr_1.25rem] items-center gap-3 text-[15px] text-white/85">

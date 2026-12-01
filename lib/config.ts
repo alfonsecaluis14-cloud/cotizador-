@@ -8,6 +8,12 @@
  *   NEXT_PUBLIC_PRECIO_RD=RD$4,300      (déjala vacía para no mostrar pesos)
  */
 
+/** Nombre de la app y lema (se usan en pantallas, PDF, mensajes y metadatos). */
+export const NOMBRE_APP = "Obrix";
+export const LEMA = "Cotiza, factura y cobra.";
+/** Prefijo de los códigos de acceso nuevos. Los viejos "CP-" siguen funcionando. */
+export const PREFIJO_CODIGO = "OBX";
+
 function numeroEnv(valor: string | undefined, porDefecto: number): number {
   const n = Number(valor);
   return Number.isFinite(n) && n > 0 ? n : porDefecto;
@@ -42,7 +48,7 @@ export const INCLUYE_TEXTO = "Cotizaciones de cualquier servicio, facturas ilimi
 export const WHATSAPP_VENTAS = "18097568318";
 
 /** Mensaje para pedir el código desde la app. */
-export const MENSAJE_PEDIR_CODIGO = `Hola, quiero el Cotizador Pro (${PRECIO_TEXTO}, pago único)`;
+export const MENSAJE_PEDIR_CODIGO = `Hola, quiero ${NOMBRE_APP} (${PRECIO_TEXTO}, pago único)`;
 
 /** Mensaje del botón comprar de la página de venta. */
 export const MENSAJE_COMPRA = MENSAJE_PEDIR_CODIGO;

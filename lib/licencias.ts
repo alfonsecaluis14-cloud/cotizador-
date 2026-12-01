@@ -2,6 +2,7 @@
 
 /** Sin letras que se confundan: sin O, 0, I, 1. */
 export const ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+import { NOMBRE_APP, PREFIJO_CODIGO } from "./config";
 // El WhatsApp de ventas y los mensajes con precio viven en lib/config.ts.
 export { MENSAJE_PEDIR_CODIGO, WHATSAPP_VENTAS } from "./config";
 
@@ -18,17 +19,40 @@ export const DIAS_SIN_INTERNET = 14;
 export const MAX_INTENTOS = 10;
 export const VENTANA_INTENTOS_MIN = 15;
 
+/** Prefijos válidos: los códigos nuevos son OBX-; los que se vendieron como Cotizador Pro, CP-. */
+export const PREFIJOS_CODIGO = [PREFIJO_CODIGO, "CP"] as const;
+
 export function generarCodigo(aleatorio: (max: number) => number): string {
   const bloque = () => Array.from({ length: 4 }, () => ALFABETO_CODIGO[aleatorio(ALFABETO_CODIGO.length)]).join("");
-  return `CP-${bloque()}-${bloque()}`;
+  return `${PREFIJO_CODIGO}-${bloque()}-${bloque()}`;
 }
 
-/** "cp abcd 2345" → "CP-ABCD-2345". Devuelve null si no tiene forma de código. */
-export function normalizarCodigo(entrada: string): string | null {
+/** Separa prefijo y las 8 letras del código. prefijo = null si se escribió sin prefijo. */
+function partesCodigo(entrada: string): { prefijo: string | null; resto: string } | null {
   const limpio = (entrada || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const sinPrefijo = limpio.startsWith("CP") && limpio.length === 10 ? limpio.slice(2) : limpio;
-  if (sinPrefijo.length !== 8) return null;
-  return `CP-${sinPrefijo.slice(0, 4)}-${sinPrefijo.slice(4)}`;
+  for (const p of PREFIJOS_CODIGO) {
+    if (limpio.startsWith(p) && limpio.length === p.length + 8) return { prefijo: p, resto: limpio.slice(p.length) };
+  }
+  if (limpio.length === 8) return { prefijo: null, resto: limpio };
+  return null;
+}
+
+/**
+ * "obx abcd 2345" → "OBX-ABCD-2345"; "cp abcd 2345" → "CP-ABCD-2345".
+ * Sin prefijo ("ABCD2345") se toma como OBX. Devuelve null si no tiene forma de código.
+ */
+export function normalizarCodigo(entrada: string): string | null {
+  const p = partesCodigo(entrada);
+  if (!p) return null;
+  return `${p.prefijo ?? PREFIJO_CODIGO}-${p.resto.slice(0, 4)}-${p.resto.slice(4)}`;
+}
+
+/** Códigos a buscar en la base de datos: si se escribió sin prefijo, se prueban OBX- y CP-. */
+export function candidatosCodigo(entrada: string): string[] {
+  const p = partesCodigo(entrada);
+  if (!p) return [];
+  const prefijos = p.prefijo ? [p.prefijo] : [...PREFIJOS_CODIGO];
+  return prefijos.map((x) => `${x}-${p.resto.slice(0, 4)}-${p.resto.slice(4)}`);
 }
 
 export type Motivo =
@@ -120,7 +144,7 @@ export function codigoDelLink(search: string): string | null {
 export function mensajeBienvenida(opc: { nombre: string; codigo: string; link: string }): string {
   const nombre = opc.nombre.trim().split(/\s+/)[0] || "";
   return (
-    `Hola${nombre ? " " + nombre : ""}, aquí tienes tu Cotizador Pro 👷\n\n` +
+    `Hola${nombre ? " " + nombre : ""}, aquí tienes tu ${NOMBRE_APP} 👷 ${"—"} cotiza, factura y cobra.\n\n` +
     `Tu link personal (ya trae tu código):\n${linkActivacion(opc.link, opc.codigo)}\n\n` +
     `Tu código: *${opc.codigo}*\n\n` +
     `Para empezar:\n` +

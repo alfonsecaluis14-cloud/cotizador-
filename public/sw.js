@@ -1,6 +1,6 @@
-/* Cotizador Pro: service worker para abrir la app y cotizar sin internet. */
+/* Obrix: service worker para abrir la app y cotizar sin internet. */
 const VERSION = new URL(self.location.href).searchParams.get("v") || "local";
-const CACHE = "cotizador-" + VERSION;
+const CACHE = "obrix-" + VERSION;
 const PAGINAS = ["/", "/historial", "/negocio", "/cotizacion", "/factura"];
 const EXTRAS = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
 const ESPERA_RED_MS = 4000; // con señal mala en la obra, no esperar más que esto
@@ -33,7 +33,7 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(
     (async () => {
       const nombres = await caches.keys();
-      await Promise.all(nombres.filter((n) => n.startsWith("cotizador-") && n !== CACHE).map((n) => caches.delete(n)));
+      await Promise.all(nombres.filter((n) => (n.startsWith("obrix-") || n.startsWith("cotizador-")) && n !== CACHE).map((n) => caches.delete(n)));
       await self.clients.claim();
     })(),
   );

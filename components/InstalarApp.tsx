@@ -81,7 +81,7 @@ function GuiaIOS() {
 /** Tarjeta para Mi negocio: siempre visible hasta que la instalen. */
 export function TarjetaInstalar() {
   const { plataforma, instalar } = usePlataforma();
-  if (plataforma === "instalada") return <p className="text-[15px] text-green-700">✓ Ya tienes el Cotizador instalado en este celular.</p>;
+  if (plataforma === "instalada") return <p className="text-[15px] text-green-700">✓ Ya tienes Obrix instalado en este celular.</p>;
   return (
     <>
       <p className="text-[15px] text-slate-600">Ponlo en tu pantalla de inicio: abre más rápido, en pantalla completa, y funciona sin internet en la obra.</p>
@@ -118,7 +118,7 @@ export function AvisoInstalar() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icons/icon-192.png" alt="" className="h-11 w-11 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
-          <p className="font-bold text-slate-900">Instala el Cotizador en tu celular</p>
+          <p className="font-bold text-slate-900">Instala Obrix en tu celular</p>
           <p className="text-sm text-slate-600">Abre con un toque y funciona sin internet.</p>
         </div>
         <button type="button" onClick={cerrar} aria-label="Cerrar" className="-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-xl text-slate-400 active:bg-orange-100">

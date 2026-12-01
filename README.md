@@ -1,4 +1,6 @@
-# Cotizador Pro
+# Obrix
+
+**Cotiza, factura y cobra.** App para maestros constructores (antes se llamaba *Cotizador Pro*).
 
 App web para que instaladores de Sheetrock coticen desde el celular y manden el PDF por WhatsApp.
 
@@ -43,7 +45,7 @@ Abre http://localhost:3000. Para verla en tu celular (misma red WiFi), busca la 
   Solo se activa en producción (`npm run build && npm start` o Vercel).
 - `components/InstalarApp.tsx`: botón "Instalar en mi celular" (Android) y guía para iPhone.
 - `components/Bienvenida.tsx`: 3 pantallas la primera vez.
-- Link personal de activación: `https://TU-APP/?codigo=CP-XXXX-XXXX` (el panel /admin lo pone en el mensaje).
+- Link personal de activación: `https://TU-APP/?codigo=OBX-XXXX-XXXX` (el panel /admin lo pone en el mensaje).
 
 ## Oficios y facturas
 
@@ -76,3 +78,12 @@ precio dibujado: hay que regenerarla si cambia.
   canales, cinta, masilla, tornillos con rendimientos editables). No sale en el PDF salvo que se pida.
 - **Migración** (`lib/migracion.ts`): al abrir, guarda una copia automática (`cp_respaldo_antes_v2`) y pasa los
   datos viejos al formato nuevo sin cambiar precios ni números.
+
+## Nombre: Obrix (antes Cotizador Pro)
+
+- Nombre, lema y prefijo de códigos en `lib/config.ts` (`NOMBRE_APP`, `LEMA`, `PREFIJO_CODIGO`).
+- Códigos nuevos: `OBX-XXXX-XXXX`. Los `CP-XXXX-XXXX` vendidos antes siguen funcionando (`lib/licencias.ts`,
+  `candidatosCodigo`): si se escriben sin prefijo, se prueban los dos.
+- Las claves de localStorage (`cp_…`) **no se renombraron a propósito**: nadie las ve y así ningún usuario pierde
+  datos ni tiene que volver a poner su código.
+- Los respaldos nuevos dicen `"app": "obrix"`; "Importar" también acepta los de `"cotizador-pro"`.

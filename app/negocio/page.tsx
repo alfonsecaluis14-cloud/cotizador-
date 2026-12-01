@@ -44,7 +44,7 @@ export default function MiNegocio() {
 
       {!negocioListo && (
         <div className="mx-4 mb-4 rounded-2xl bg-primario-claro p-4 text-[15px] text-slate-800">
-          <p className="font-bold">¡Bienvenido a Cotizador Pro! 👷</p>
+          <p className="font-bold">¡Bienvenido a Obrix! 👷</p>
           <p>Primero pon el nombre de tu negocio y tu WhatsApp. Después ajusta tus precios y listo para cotizar.</p>
         </div>
       )}

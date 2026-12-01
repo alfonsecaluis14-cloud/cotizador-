@@ -68,3 +68,22 @@ describe("migración a la versión 2", () => {
     expect(mayorNumeroUsado(["FAC-0003", "FACT-0012", undefined, "COT-0002"])).toBe(12);
   });
 });
+
+describe("respaldos de Obrix y de Cotizador Pro", async () => {
+  const { validarRespaldo } = await import("./storage");
+  const base = { tipos: [tipoV1], cotizaciones: [cot("COT-0001", true)], contador: 1 };
+  it("acepta el respaldo viejo (cotizador-pro) y lo convierte", () => {
+    const r = validarRespaldo({ app: "cotizador-pro", ...base }, id)!;
+    expect(r.app).toBe("obrix");
+    expect(r.facturas[0].numero).toBe("FAC-0003");
+    expect(r.cotizaciones[0].numero).toBe("COT-0001");
+    expect(r.tipos[0].precio).toBe(845);
+  });
+  it("acepta el respaldo nuevo (obrix)", () => {
+    expect(validarRespaldo({ app: "obrix", ...base }, id)?.app).toBe("obrix");
+  });
+  it("rechaza archivos que no son respaldos", () => {
+    expect(validarRespaldo({ app: "otra-app", ...base }, id)).toBeNull();
+    expect(validarRespaldo("hola", id)).toBeNull();
+  });
+});

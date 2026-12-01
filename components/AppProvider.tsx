@@ -5,7 +5,7 @@ import { aNumero, calcularCobro, limpiarPrefijo, numeroDocumento, redondear, sig
 import { nuevoId } from "@/lib/id";
 import { mayorNumeroUsado, migrarDocumentos, migrarServicios, VERSION_DATOS } from "@/lib/migracion";
 import { normalizarCategoria, tiposDeOficio } from "@/lib/oficios";
-import { CLAVES, escribir, leer, leerCrudo, type Respaldo } from "@/lib/storage";
+import { APP_RESPALDO, CLAVES, escribir, leer, leerCrudo, type Respaldo } from "@/lib/storage";
 import type { Borrador, Cotizacion, Factura, MetodoPago, Negocio, Numeracion, Pago, TipoTrabajo } from "@/lib/tipos";
 
 type TipoAviso = "ok" | "error";
@@ -128,7 +128,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     // Respaldo automático ANTES de tocar nada (una sola vez).
     if (version < VERSION_DATOS && hayDatos && !leerCrudo(CLAVES.respaldoAntesV2)) {
-      const copia: Record<string, unknown> = { app: "cotizador-pro", tipoRespaldo: "automatico-antes-de-actualizar", creadoEl: new Date().toISOString() };
+      const copia: Record<string, unknown> = { app: "cotizador-pro", nota: "Copia automática de Obrix antes de actualizar los datos", tipoRespaldo: "automatico-antes-de-actualizar", creadoEl: new Date().toISOString() };
       for (const k of [CLAVES.negocio, CLAVES.tipos, CLAVES.preciosEditados, CLAVES.cotizaciones, CLAVES.contador, CLAVES.contadorFac, CLAVES.contadorRec, CLAVES.borrador]) {
         copia[k] = leerCrudo(k);
       }
@@ -371,7 +371,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // ---------- Respaldo ----------
   const exportarRespaldo = useCallback(
     (): Respaldo => ({
-      app: "cotizador-pro",
+      app: APP_RESPALDO,
       version: VERSION_DATOS,
       exportadoEl: new Date().toISOString(),
       negocio,

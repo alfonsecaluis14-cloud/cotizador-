@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { DemoApp } from "@/components/venta/DemoApp";
 import { ProgresoScroll } from "@/components/venta/ProgresoScroll";
-import { INCLUYE_TEXTO, MENSAJE_COMPRA, PAGO_UNICO_TEXTO, PRECIO_CON_PESOS, PRECIO_RD_TEXTO, PRECIO_TEXTO, WHATSAPP_VENTAS } from "@/lib/config";
+import { INCLUYE_TEXTO, MENSAJE_COMPRA, NOMBRE_APP, PAGO_UNICO_TEXTO, PRECIO_CON_PESOS, PRECIO_RD_TEXTO, PRECIO_TEXTO, WHATSAPP_VENTAS } from "@/lib/config";
 import { OFICIOS } from "@/lib/oficios";
 
 /* ------------------------------------------------------------------ */
@@ -12,7 +12,7 @@ import { OFICIOS } from "@/lib/oficios";
 const PRECIO = PRECIO_TEXTO;
 const PRECIO_RD = PRECIO_RD_TEXTO;
 const PRECIO_DOBLE = PRECIO_CON_PESOS;
-const MENSAJE_DUDA = "Hola, tengo una pregunta sobre el Cotizador Pro";
+const MENSAJE_DUDA = `Hola, tengo una pregunta sobre ${NOMBRE_APP}`;
 
 /**
  * Tu video de 30 segundos. null = la sección no aparece.
@@ -35,11 +35,11 @@ const AVISO: { etiqueta: string; texto: string } | null = null;
 const TESTIMONIOS: { nombre: string; zona: string; texto: string }[] = [];
 
 export const metadata: Metadata = {
-  title: "Cotizador Pro: cotiza, factura y cobra desde el celular",
+  title: "Obrix · Cotiza, factura y cobra",
   description:
     "Para contratistas: Sheetrock, pintura, cerámica, PVC, electricidad, plomería y más. Cotizaciones y facturas con tu logo en PDF por WhatsApp. Pago único, acceso de por vida.",
   openGraph: {
-    title: "Cotizador Pro: cotiza, factura y cobra desde el celular",
+    title: "Obrix · Cotiza, factura y cobra",
     description: `Cotizaciones y facturas con tu logo, directo a WhatsApp. Para todos los oficios. Pago único de ${PRECIO_DOBLE}.`,
     type: "website",
   },
@@ -81,7 +81,7 @@ function IconoWhatsApp({ className = "h-6 w-6" }: { className?: string }) {
   );
 }
 
-function BotonComprar({ texto = `Comprar Cotizador · ${PRECIO}`, className = "", chico = false }: { texto?: string; className?: string; chico?: boolean }) {
+function BotonComprar({ texto = `Comprar ${NOMBRE_APP} · ${PRECIO}`, className = "", chico = false }: { texto?: string; className?: string; chico?: boolean }) {
   return (
     <a
       href={wa(MENSAJE_COMPRA)}
@@ -160,8 +160,8 @@ export default function Comprar() {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a1322]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
           <span className="flex items-center gap-2.5">
-            <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${DEGRADADO} text-[15px] font-black text-white`}>CP</span>
-            <span className="hidden text-xl font-extrabold tracking-tight min-[350px]:inline">Cotizador</span>
+            <span className={`flex h-10 w-10 items-center justify-center rounded-[28%] ${DEGRADADO} text-[15px] font-black tracking-[-0.06em] text-white`}>Ox</span>
+            <span className="hidden text-2xl font-black tracking-[-0.04em] min-[340px]:inline">{NOMBRE_APP}</span>
           </span>
           <BotonComprar chico texto={`Comprar · ${PRECIO}`} />
         </div>
@@ -190,7 +190,7 @@ export default function Comprar() {
             <br />en un minuto.
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/65 md:text-xl">
-            Pon las medidas de cada trabajo. El Cotizador saca el material y el total, y le manda al cliente un PDF con tu logo por WhatsApp. Cuando te aprueben, lo conviertes en factura y llevas tus cobros.
+            Pon las medidas de cada trabajo. Obrix saca el total, y le manda al cliente un PDF con tu logo por WhatsApp. Cuando te aprueben, lo conviertes en factura y llevas tus cobros.
           </p>
           <div className="mx-auto mt-9 flex max-w-sm flex-col gap-3">
             <BotonComprar />
@@ -261,7 +261,7 @@ export default function Comprar() {
                 <iframe
                   className="absolute inset-0 h-full w-full"
                   src={`https://www.youtube-nocookie.com/embed/${idYoutube(VIDEO.url)}?rel=0`}
-                  title="Video del Cotizador Pro"
+                  title="Video de Obrix"
                   allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                   loading="lazy"
@@ -276,7 +276,7 @@ export default function Comprar() {
 
       {/* PDF */}
       <section id="pdf" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-16">
-        <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Lo mejor del Cotizador</p>
+        <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Lo mejor de Obrix</p>
         <h2 className="mt-4 max-w-2xl text-4xl font-black leading-[1.08] tracking-[-0.02em] md:text-5xl">Una cotización que se ve de empresa grande</h2>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/60">
           Tu cliente recibe esto en su WhatsApp, antes de que tú te vayas de la obra: tu logo, cada trabajo con su medida y su material, el total, el anticipo y tus condiciones. Se lee bien en el celular y se puede imprimir.
@@ -322,7 +322,7 @@ export default function Comprar() {
         <div className="mt-8 overflow-hidden rounded-2xl border border-white/10">
           <div className="grid grid-cols-2 bg-white/[0.06] text-sm font-black uppercase tracking-widest">
             <p className="p-4 text-white/50">Antes</p>
-            <p className="border-l border-white/10 p-4 text-orange-400">Con Cotizador Pro</p>
+            <p className="border-l border-white/10 p-4 text-orange-400">Con Obrix</p>
           </div>
           {ANTES_AHORA.map(([a, b]) => (
             <div key={a} className="grid grid-cols-2 border-t border-white/10 text-[15px] md:text-[17px]">
@@ -453,10 +453,10 @@ export default function Comprar() {
       </section>
 
       <footer className="px-4 pb-28 pt-6 text-center text-sm text-white/40">
-        <p>© {new Date().getFullYear()} Cotizador Pro · Hecho en República Dominicana</p>
+        <p>© {new Date().getFullYear()} Obrix · Hecho en República Dominicana</p>
         <p className="mt-2">
           <Link href="/" className="underline underline-offset-4 hover:text-white/70">
-            ¿Ya tienes tu código? Abre tu Cotizador
+            ¿Ya tienes tu código? Abre Obrix
           </Link>
         </p>
       </footer>

@@ -366,7 +366,7 @@ function pie(doc: jsPDF, numero: string, sinValor: boolean) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(...GRIS);
-    doc.text(sinValor ? `${TEXTO_SIN_VALOR_FISCAL} - Generado con Cotizador Pro` : "Generado con Cotizador Pro", MARGEN, altoPag - 24);
+    doc.text(sinValor ? `${TEXTO_SIN_VALOR_FISCAL} - Generado con Obrix` : "Generado con Obrix", MARGEN, altoPag - 24);
     doc.text(`${numero} - Página ${i} de ${paginas}`, derecha, altoPag - 24, { align: "right" });
   }
 }

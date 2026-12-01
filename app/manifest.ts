@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Cotizador Pro",
-    short_name: "Cotizador",
-    description: "Cotiza, factura y cobra tus trabajos de construcción desde el celular. PDF con tu logo por WhatsApp.",
+    name: "Obrix",
+    short_name: "Obrix",
+    description: "Cotiza, factura y cobra. Tus trabajos de construcción desde el celular, con PDF y WhatsApp.",
     start_url: "/",
     scope: "/",
     display: "standalone",

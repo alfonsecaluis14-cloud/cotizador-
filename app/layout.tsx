@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { NOMBRE_APP } from "@/lib/config";
 import { AppProvider } from "@/components/AppProvider";
 import { AppShell } from "@/components/AppShell";
 import { RegistrarSW } from "@/components/RegistrarSW";
@@ -10,10 +11,10 @@ const URL_APP =
 
 export const metadata: Metadata = {
   metadataBase: new URL(URL_APP),
-  title: "Cotizador Pro",
+  title: `${NOMBRE_APP} · Cotiza, factura y cobra`,
   description: "Cotiza, factura y cobra tus trabajos de construcción desde el celular. PDF con tu logo por WhatsApp.",
-  applicationName: "Cotizador Pro",
-  appleWebApp: { capable: true, title: "Cotizador", statusBarStyle: "default" },
+  applicationName: NOMBRE_APP,
+  appleWebApp: { capable: true, title: NOMBRE_APP, statusBarStyle: "default" },
   icons: {
     icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],

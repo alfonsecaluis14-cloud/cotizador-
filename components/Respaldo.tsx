@@ -15,7 +15,7 @@ export function Respaldo() {
   function exportar() {
     const datos = exportarRespaldo();
     const fecha = new Date().toISOString().slice(0, 10);
-    descargarArchivo(new Blob([JSON.stringify(datos)], { type: "application/json" }), `cotizador-respaldo-${fecha}.json`);
+    descargarArchivo(new Blob([JSON.stringify(datos)], { type: "application/json" }), `obrix-respaldo-${fecha}.json`);
     avisar("Respaldo descargado. Guárdalo en tu Drive o mándatelo por WhatsApp.");
   }
 
@@ -26,7 +26,7 @@ export function Respaldo() {
       if (!r) throw new Error();
       setPendiente(r);
     } catch {
-      avisar("Ese archivo no es un respaldo del Cotizador.", "error");
+      avisar("Ese archivo no es un respaldo de Obrix.", "error");
     } finally {
       if (archivo.current) archivo.current.value = "";
     }
@@ -48,7 +48,7 @@ export function Respaldo() {
         {respaldoPrevio && (
           <button
             type="button"
-            onClick={() => descargarArchivo(new Blob([respaldoPrevio], { type: "application/json" }), "cotizador-copia-antes-de-actualizar.json")}
+            onClick={() => descargarArchivo(new Blob([respaldoPrevio], { type: "application/json" }), "obrix-copia-antes-de-actualizar.json")}
             className="min-h-11 text-sm font-semibold text-slate-500 underline"
           >
             Descargar la copia automática de antes de la actualización

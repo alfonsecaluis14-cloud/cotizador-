@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { LEMA, NOMBRE_APP } from "@/lib/config";
 import { useApp } from "./AppProvider";
+import { IconoMarca } from "./Marca";
 import { SelectorOficios } from "./SelectorOficios";
 import { Boton } from "./ui";
 
@@ -33,9 +35,16 @@ export function Bienvenida({ onTerminar }: { onTerminar: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-white" role="dialog" aria-modal="true" aria-labelledby="bienvenida-titulo">
       <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6">
-        <div className="flex justify-end">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <IconoMarca className="h-11 w-11 text-lg" />
+            <div>
+              <p className="text-2xl font-black leading-none tracking-[-0.04em] text-slate-900">{NOMBRE_APP}</p>
+              <p className="mt-1 text-sm font-semibold text-primario">{LEMA}</p>
+            </div>
+          </div>
           {!ultima && (
-            <button type="button" onClick={onTerminar} className="min-h-12 px-2 text-[15px] font-semibold text-slate-500">
+            <button type="button" onClick={onTerminar} className="min-h-12 shrink-0 px-2 text-[15px] font-semibold text-slate-500">
               Saltar
             </button>
           )}

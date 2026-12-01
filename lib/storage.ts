@@ -55,8 +55,12 @@ export function leerCrudo(clave: string): string | null {
   }
 }
 
+/** Identificador de los respaldos. Los viejos (de cuando la app se llamaba Cotizador Pro) dicen "cotizador-pro". */
+export const APP_RESPALDO = "obrix";
+const APPS_ACEPTADAS = ["obrix", "cotizador-pro"];
+
 export interface Respaldo {
-  app: "cotizador-pro";
+  app: string;
   version: number;
   exportadoEl: string;
   negocio: Negocio | null;
@@ -77,12 +81,12 @@ export interface Respaldo {
 export function validarRespaldo(datos: unknown, nuevoId: () => string): Respaldo | null {
   if (!datos || typeof datos !== "object") return null;
   const r = datos as Partial<Respaldo>;
-  if (r.app !== "cotizador-pro") return null;
+  if (!APPS_ACEPTADAS.includes(String(r.app))) return null;
   if (!Array.isArray(r.tipos) || !Array.isArray(r.cotizaciones)) return null;
   const { cotizaciones, facturas } = migrarDocumentos(r.cotizaciones, Array.isArray(r.facturas) ? r.facturas : [], nuevoId);
   const recibos = facturas.flatMap((f) => f.pagos.map((p) => p.recibo));
   return {
-    app: "cotizador-pro",
+    app: APP_RESPALDO,
     version: VERSION_DATOS,
     exportadoEl: String(r.exportadoEl ?? ""),
     negocio: r.negocio ?? null,

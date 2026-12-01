@@ -1,5 +1,5 @@
 import "server-only";
-import { decidirAcceso, hoyRD, normalizarCodigo, type RespuestaLicencia } from "../licencias";
+import { candidatosCodigo, decidirAcceso, hoyRD, type RespuestaLicencia } from "../licencias";
 import { bloqueadoPorIntentos, registrarFallo } from "./intentos";
 import { ipDe, supabaseAdmin } from "./supabase";
 
@@ -16,7 +16,8 @@ export async function procesarAcceso(req: Request, registrar: boolean) {
     return responder({ ok: false, motivo: "datos_invalidos" }, 400);
   }
   const dispositivoId = typeof body.dispositivo_id === "string" ? body.dispositivo_id.trim() : "";
-  const codigo = normalizarCodigo(typeof body.codigo === "string" ? body.codigo : "");
+  // OBX-… (nuevos) o CP-… (vendidos como Cotizador Pro). Sin prefijo se prueban los dos.
+  const candidatos = candidatosCodigo(typeof body.codigo === "string" ? body.codigo : "");
   if (!dispositivoId || dispositivoId.length > 100) return responder({ ok: false, motivo: "datos_invalidos" }, 400);
 
   const ip = ipDe(req);
@@ -24,9 +25,14 @@ export async function procesarAcceso(req: Request, registrar: boolean) {
     if (await bloqueadoPorIntentos(ip)) return responder({ ok: false, motivo: "demasiados_intentos" }, 429);
 
     const db = supabaseAdmin();
-    const licencia = codigo
-      ? (await db.from("licencias").select("codigo,nombre,activa,vence_el,max_dispositivos").eq("codigo", codigo).maybeSingle()).data
-      : null;
+    let licencia: { codigo: string; nombre: string; activa: boolean; vence_el: string | null; max_dispositivos: number } | null = null;
+    for (const codigo of candidatos) {
+      const { data } = await db.from("licencias").select("codigo,nombre,activa,vence_el,max_dispositivos").eq("codigo", codigo).maybeSingle();
+      if (data) {
+        licencia = data;
+        break;
+      }
+    }
 
     const { data: acts, error } = licencia
       ? await db.from("activaciones").select("dispositivo_id").eq("codigo", licencia.codigo)

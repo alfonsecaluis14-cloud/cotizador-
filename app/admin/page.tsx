@@ -35,7 +35,7 @@ function Login({ onEntrar }: { onEntrar: () => void }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6">
       <h1 className="mb-1 text-2xl font-extrabold">Panel de administrador</h1>
-      <p className="mb-6 text-slate-500">Cotizador Pro</p>
+      <p className="mb-6 text-slate-500">Obrix</p>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -336,7 +336,7 @@ export default function Admin() {
       <header className="mb-5 flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold">Códigos de acceso</h1>
-          <p className="text-slate-500">Cotizador Pro · Admin</p>
+          <p className="text-slate-500">Obrix · Admin</p>
         </div>
         <button
           type="button"

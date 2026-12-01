@@ -5,17 +5,17 @@ const lic = { activa: true, vence_el: null, max_dispositivos: 2 };
 const base = { licencia: lic, dispositivos: [] as string[], dispositivoId: "d1", registrar: true, hoy: "2026-12-01" };
 
 describe("códigos", () => {
-  it("genera CP-XXXX-XXXX sin O, 0, I, 1", () => {
+  it("genera OBX-XXXX-XXXX sin O, 0, I, 1 en las letras", () => {
     for (let i = 0; i < 200; i++) {
       const c = generarCodigo((m) => Math.floor(Math.random() * m));
-      expect(c).toMatch(/^CP-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+      expect(c).toMatch(/^OBX-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
     }
     expect(ALFABETO_CODIGO).not.toMatch(/[O0I1]/);
   });
   it("normaliza lo que escribe el usuario", () => {
     expect(normalizarCodigo("cp-abcd-2345")).toBe("CP-ABCD-2345");
     expect(normalizarCodigo(" cp abcd 2345 ")).toBe("CP-ABCD-2345");
-    expect(normalizarCodigo("ABCD2345")).toBe("CP-ABCD-2345");
+    expect(normalizarCodigo("ABCD2345")).toBe("OBX-ABCD-2345");
     expect(normalizarCodigo("CP-ABC")).toBeNull();
     expect(normalizarCodigo("")).toBeNull();
   });
@@ -59,6 +59,7 @@ describe("link personal", async () => {
     expect(link).toBe("https://app.com/?codigo=CP-ABCD-2345");
     expect(codigoDelLink(new URL(link).search)).toBe("CP-ABCD-2345");
     expect(codigoDelLink("?codigo=cpabcd2345")).toBe("CP-ABCD-2345");
+    expect(codigoDelLink("?codigo=OBX-ABCD-2345")).toBe("OBX-ABCD-2345");
     expect(codigoDelLink("?codigo=basura")).toBeNull();
     expect(codigoDelLink("")).toBeNull();
   });
@@ -74,7 +75,7 @@ describe("precio y monto pagado", async () => {
     expect(cfg.PRECIO_USD).toBe(70);
     expect(cfg.PRECIO_TEXTO).toBe("US$70");
     expect(cfg.PRECIO_LINEA).toBe("US$70 · Pago único · Sin mensualidades");
-    expect(cfg.MENSAJE_PEDIR_CODIGO).toBe("Hola, quiero el Cotizador Pro (US$70, pago único)");
+    expect(cfg.MENSAJE_PEDIR_CODIGO).toBe("Hola, quiero Obrix (US$70, pago único)");
   });
   it("monto pagado", () => {
     expect(leerMonto(undefined, 70)).toBe(70);
@@ -83,5 +84,24 @@ describe("precio y monto pagado", async () => {
     expect(leerMonto("US$ 49.999", 70)).toBe(50);
     expect(leerMonto(-5, 70)).toBe(0);
     expect(leerMonto("abc", 70)).toBe(0);
+  });
+});
+
+describe("Obrix: códigos OBX nuevos y CP viejos", async () => {
+  const { candidatosCodigo, generarCodigo, normalizarCodigo } = await import("./licencias");
+  it("los códigos nuevos salen OBX-XXXX-XXXX", () => {
+    for (let i = 0; i < 50; i++) expect(generarCodigo((m) => Math.floor(Math.random() * m))).toMatch(/^OBX-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+  });
+  it("entiende OBX y CP escritos de cualquier forma", () => {
+    expect(normalizarCodigo("obx abcd 2345")).toBe("OBX-ABCD-2345");
+    expect(normalizarCodigo("OBXABCD2345")).toBe("OBX-ABCD-2345");
+    expect(normalizarCodigo("cp-abcd-2345")).toBe("CP-ABCD-2345");
+    expect(normalizarCodigo("ABCD2345")).toBe("OBX-ABCD-2345");
+    expect(normalizarCodigo("OBX-ABC")).toBeNull();
+  });
+  it("sin prefijo busca los dos", () => {
+    expect(candidatosCodigo("abcd2345")).toEqual(["OBX-ABCD-2345", "CP-ABCD-2345"]);
+    expect(candidatosCodigo("CP-ABCD-2345")).toEqual(["CP-ABCD-2345"]);
+    expect(candidatosCodigo("basura")).toEqual([]);
   });
 });
