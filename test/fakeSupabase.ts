@@ -37,7 +37,7 @@ export function crearFakeDb() {
       const t = tablas[tabla];
       const coinciden = t.filter((f) => filtros.every((fn) => fn(f)));
       if (op === "insert" || op === "upsert") {
-        const fila = { id: idSeq++, creado_el: new Date().toISOString(), ...payload! };
+        const fila: Fila = { id: idSeq++, creado_el: new Date().toISOString(), ...payload! };
         if (op === "upsert") {
           const existe = t.find((f) => conflicto.every((c) => f[c] === fila[c]));
           if (existe) { Object.assign(existe, payload); return { data: existe, error: null }; }
