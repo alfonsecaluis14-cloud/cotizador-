@@ -6,8 +6,18 @@ import { useApp } from "@/components/AppProvider";
 import { COLOR_ESTADO, EstadoSelector } from "@/components/EstadoSelector";
 import { useAcciones } from "@/components/useAcciones";
 import { Dialogo, Encabezado, ICONOS, Icono, Texto } from "@/components/ui";
-import { formatoDinero, formatoFecha } from "@/lib/calculos";
+import { calcularCobro, formatoDinero, formatoFecha, totalCotizacion } from "@/lib/calculos";
 import type { Cotizacion } from "@/lib/tipos";
+
+function EtiquetaFactura({ c }: { c: Cotizacion }) {
+  if (!c.factura) return null;
+  const cobro = calcularCobro(totalCotizacion(c), c.factura.pagos);
+  return (
+    <p className={`mt-0.5 text-sm font-semibold ${cobro.pagada ? "text-green-700" : "text-amber-700"}`}>
+      {c.factura.numero} · {cobro.pagada ? "Pagada" : `Pendiente ${formatoDinero(cobro.pendiente, c.config.moneda)}`}
+    </p>
+  );
+}
 
 function sinAcentos(s: string) {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -23,7 +33,7 @@ export default function Historial() {
   const ordenadas = useMemo(() => [...cotizaciones].sort((a, b) => b.fecha.localeCompare(a.fecha)), [cotizaciones]);
   const filtradas = useMemo(() => {
     const q = sinAcentos(busqueda.trim());
-    return q ? ordenadas.filter((c) => sinAcentos(c.cliente.nombre).includes(q) || c.numero.toLowerCase().includes(q)) : ordenadas;
+    return q ? ordenadas.filter((c) => sinAcentos(c.cliente.nombre).includes(q) || c.numero.toLowerCase().includes(q) || (c.factura?.numero ?? "").toLowerCase().includes(q)) : ordenadas;
   }, [ordenadas, busqueda]);
 
   const mes = useMemo(() => {
@@ -35,7 +45,19 @@ export default function Historial() {
     const aprobadas = delMes.filter((c) => c.estado === "Aprobada");
     // Si hay cotizaciones en otra moneda, se suman solo las de la moneda actual.
     const total = aprobadas.filter((c) => c.config.moneda === moneda).reduce((s, c) => s + c.total, 0);
-    return { enviadas: delMes.length, aprobadas: aprobadas.length, total, nombre: hoy.toLocaleDateString("es-DO", { month: "long" }) };
+    // Lo cobrado: pagos registrados este mes (de cualquier cotización, aunque sea de otro mes).
+    const cobrado = cotizaciones
+      .filter((c) => c.config.moneda === moneda)
+      .flatMap((c) => c.factura?.pagos ?? [])
+      .filter((p) => {
+        const f = new Date(p.fecha);
+        return f.getMonth() === hoy.getMonth() && f.getFullYear() === hoy.getFullYear();
+      })
+      .reduce((s, p) => s + p.monto, 0);
+    const porCobrar = cotizaciones
+      .filter((c) => c.factura && c.config.moneda === moneda)
+      .reduce((s, c) => s + calcularCobro(totalCotizacion(c), c.factura?.pagos).pendiente, 0);
+    return { enviadas: delMes.length, aprobadas: aprobadas.length, total, cobrado, porCobrar, nombre: hoy.toLocaleDateString("es-DO", { month: "long" }) };
   }, [cotizaciones, moneda]);
 
   return (
@@ -54,9 +76,21 @@ export default function Historial() {
             <p className="text-[13px] text-slate-300">Aprobadas</p>
           </div>
         </div>
-        <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-white/15 pt-3">
-          <p className="text-[13px] text-slate-300">Total aprobado</p>
-          <p className="text-xl font-extrabold">{formatoDinero(mes.total, moneda)}</p>
+        <div className="mt-3 space-y-1.5 border-t border-white/15 pt-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-[13px] text-slate-300">Total aprobado</p>
+            <p className="text-xl font-extrabold">{formatoDinero(mes.total, moneda)}</p>
+          </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-[13px] text-slate-300">Cobrado este mes</p>
+            <p className="text-lg font-extrabold text-green-400">{formatoDinero(mes.cobrado, moneda)}</p>
+          </div>
+          {mes.porCobrar > 0 && (
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="text-[13px] text-slate-300">Por cobrar (facturas)</p>
+              <p className="text-lg font-extrabold text-amber-300">{formatoDinero(mes.porCobrar, moneda)}</p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -86,6 +120,7 @@ export default function Historial() {
                     <p className="text-sm text-slate-500">
                       {c.numero} · {formatoFecha(c.fecha)}
                     </p>
+                    {c.factura && <EtiquetaFactura c={c} />}
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="font-extrabold">{formatoDinero(c.total, c.config.moneda)}</p>

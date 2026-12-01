@@ -11,7 +11,7 @@ const URL_APP =
 export const metadata: Metadata = {
   metadataBase: new URL(URL_APP),
   title: "Cotizador Pro",
-  description: "Cotiza trabajos de Sheetrock en 1 minuto y manda el PDF por WhatsApp.",
+  description: "Cotiza, factura y cobra tus trabajos de construcción desde el celular. PDF con tu logo por WhatsApp.",
   applicationName: "Cotizador Pro",
   appleWebApp: { capable: true, title: "Cotizador", statusBarStyle: "default" },
   icons: {

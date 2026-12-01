@@ -4,6 +4,7 @@ import Link from "next/link";
 import { DemoApp } from "@/components/venta/DemoApp";
 import { ProgresoScroll } from "@/components/venta/ProgresoScroll";
 import { WHATSAPP_VENTAS } from "@/lib/licencias";
+import { OFICIOS } from "@/lib/oficios";
 
 /* ------------------------------------------------------------------ */
 /*  Cambia aquí el precio y los textos de venta                        */
@@ -39,11 +40,12 @@ const AVISO: { etiqueta: string; texto: string } | null = null;
 const TESTIMONIOS: { nombre: string; zona: string; texto: string }[] = [];
 
 export const metadata: Metadata = {
-  title: "Cotizador Pro: cotiza Sheetrock en 1 minuto",
-  description: "Haz cotizaciones de Sheetrock desde el celular, con tu logo, y mándalas en PDF por WhatsApp. Pago único, acceso de por vida.",
+  title: "Cotizador Pro: cotiza, factura y cobra desde el celular",
+  description:
+    "Para contratistas: Sheetrock, pintura, cerámica, PVC, electricidad, plomería y más. Cotizaciones y facturas con tu logo en PDF por WhatsApp. Pago único, acceso de por vida.",
   openGraph: {
-    title: "Cotizador Pro: cotiza Sheetrock en 1 minuto",
-    description: `Cotizaciones con tu logo en PDF, directo a WhatsApp. Pago único de ${PRECIO_DOBLE}.`,
+    title: "Cotizador Pro: cotiza, factura y cobra desde el celular",
+    description: `Cotizaciones y facturas con tu logo, directo a WhatsApp. Para todos los oficios. Pago único de ${PRECIO_DOBLE}.`,
     type: "website",
   },
 };
@@ -91,7 +93,7 @@ function BotonComprar({ texto = `Comprar Cotizador · ${PRECIO}`, className = ""
       target="_blank"
       rel="noopener noreferrer"
       className={`inline-flex items-center justify-center rounded-xl ${DEGRADADO} font-extrabold text-white shadow-lg shadow-orange-600/30 transition hover:bg-orange-400 active:scale-[0.98] ${
-        chico ? "min-h-11 px-5 text-[15px]" : "min-h-16 px-8 text-xl"
+        chico ? "min-h-11 whitespace-nowrap px-5 text-[15px]" : "min-h-16 px-5 text-lg sm:px-8 sm:text-xl"
       } ${className}`}
     >
       {texto}
@@ -114,25 +116,26 @@ function idYoutube(url: string): string | null {
 }
 
 const CAPTURAS = [
-  { src: "/venta/app-partidas.webp", t: "Calcula mientras escribes", d: "m², planchas, materiales y mano de obra por cada área." },
-  { src: "/venta/app-enviar.webp", t: "Lista para enviar", d: "Total, anticipo y el botón de WhatsApp a un toque." },
-  { src: "/venta/app-historial.webp", t: "Tu historial", d: "Qué enviaste, qué te aprobaron y cuánto vendiste en el mes." },
+  { src: "/venta/app-partidas.webp", t: "Calcula mientras escribes", d: "Medidas, material (planchas, galones, cajas…), mano de obra y total." },
+  { src: "/venta/app-factura.webp", t: "De cotización a factura", d: "Te aprobaron: la conviertes en factura y anotas cada pago con su recibo." },
+  { src: "/venta/app-historial.webp", t: "Tu historial", d: "Qué enviaste, qué te aprobaron, qué cobraste y qué te deben." },
 ];
 
 const ANTES_AHORA: [string, string][] = [
-  ["Sacas la cuenta a mano o en la calculadora", "La app calcula m², planchas y total sola"],
+  ["Sacas la cuenta a mano o en la calculadora", "La app calcula medidas, material y total sola"],
   ["Mandas el precio en una nota de voz o un mensaje", "Mandas un PDF con tu logo y tus condiciones"],
   ["Vuelves otro día a llevar el precio", "El cliente lo recibe antes de que te vayas"],
-  ["No sabes a quién le cotizaste ni cuánto", "Historial con lo aprobado y lo vendido del mes"],
-  ["Se te olvida cobrar el anticipo", "El anticipo y el balance salen en cada cotización"],
+  ["Haces la factura a mano o no la haces", "Conviertes la cotización en factura con un toque"],
+  ["No te acuerdas quién te debe ni cuánto", "Cada pago con su recibo y lo pendiente a la vista"],
 ];
 
 const FUNCIONES = [
-  { i: I.regla, t: "Largo × ancho y listo", d: "Pones las medidas de cada área y salen los m², las planchas (4×8, con tu % de desperdicio), los materiales y la mano de obra. También por metro lineal." },
-  { i: I.dinero, t: "Con tus precios", d: "Tu mano de obra y tus materiales por tipo de trabajo: techo, pared, división, plafón, masilla, cornisa… Agregas los que quieras." },
+  { i: I.regla, t: "Por m², metro lineal o unidad", d: "Largo × ancho para techos, pisos y paredes; metros para molduras y tuberías; unidades para puntos eléctricos, puertas o inodoros." },
+  { i: I.dinero, t: "Con tus precios", d: "Escoge tus oficios y te carga sus trabajos de ejemplo. Pones tu mano de obra y tus materiales, y agregas los trabajos que quieras." },
+  { i: I.pdf, t: "Facturas y recibos", d: "Conviertes la cotización aprobada en factura, anotas el anticipo y los abonos, y mandas el recibo de cada pago por WhatsApp. Sin valor fiscal." },
   { i: I.marca, t: "Tu logo y tu marca", d: "El PDF sale con tu logo, tu nombre, tu WhatsApp, número de cotización, fecha de vencimiento y tus condiciones." },
   { i: I.capas, t: "ITBIS, anticipo y descuentos", d: "RD$ o US$. ITBIS si lo cobras, anticipo para empezar, transporte, otros cargos y descuento en monto o %." },
-  { i: I.historial, t: "Historial de todo", d: "Busca por cliente, marca cuál se aprobó, duplica una para otro cliente y mira cuánto te aprobaron en el mes." },
+  { i: I.historial, t: "Historial y cobros", d: "Busca por cliente, marca cuál se aprobó, duplica una para otro cliente y mira lo cobrado del mes y lo que te deben." },
   { i: I.escudo, t: "Tus datos en tu celular", d: "Tus clientes y tus precios se guardan en tu teléfono, no en una nube ajena. Sacas un respaldo cuando quieras." },
 ];
 
@@ -147,8 +150,10 @@ const PREGUNTAS = [
   { p: "¿Es un pago mensual?", r: `No. Pagas ${PRECIO_DOBLE} una sola vez y lo usas para siempre.` },
   { p: "¿Tengo que descargar algo?", r: "No hace falta tienda de apps. Abres un link y la instalas en tu pantalla de inicio con un toque. Funciona en Android y en iPhone." },
   { p: "¿Necesito internet en la obra?", r: "No. Una vez instalada, abre y cotiza sin internet. Solo necesitas señal para mandar el PDF por WhatsApp." },
-  { p: "¿Puedo poner mis propios precios?", r: "Sí. Trae precios de ejemplo para que veas cómo funciona y tú pones los tuyos: por m² o por metro lineal, con tu % de desperdicio." },
-  { p: "¿Cómo calcula las planchas?", r: "Con la plancha estándar de 4×8 pies (2.97 m²), le suma tu desperdicio y redondea hacia arriba. Las divisiones de dos caras cuentan doble." },
+  { p: "¿Para qué oficios sirve?", r: "Sheetrock, pintura, cerámica y porcelanato, plafón PVC, electricidad, plomería, albañilería, impermeabilización, ebanistería, aluminio y herrería. Y puedes crear tus propios trabajos para cualquier otro oficio." },
+  { p: "¿Puedo poner mis propios precios?", r: "Sí. Trae precios de ejemplo para que veas cómo funciona y tú pones los tuyos: por m², metro lineal o unidad, con tu % de desperdicio." },
+  { p: "¿Cómo calcula el material?", r: "Le dices cuánto cubre cada pieza (una plancha 4×8 cubre 2.97 m², un galón unos 30 m² por mano, una caja de cerámica 1.44 m²), le suma tu desperdicio y redondea hacia arriba." },
+  { p: "¿Hace facturas fiscales?", r: "Hace facturas y recibos SIN valor fiscal, para llevar tus cobros y darle comprobante al cliente. No sustituyen la factura electrónica (e-CF) de la DGII: si tu cliente necesita comprobante fiscal, sácalo en un sistema autorizado." },
   { p: "¿Puedo pasarle mi código a otra persona?", r: "No. Cada código es personal y se queda en tu celular. Si cambias de teléfono, nos escribes y te lo pasamos al nuevo." },
   { p: "¿Cuánto tardo en recibir mi código?", r: "En cuanto confirmamos tu pago te lo mandamos por WhatsApp." },
 ];
@@ -161,7 +166,7 @@ export default function Comprar() {
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
           <span className="flex items-center gap-2.5">
             <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${DEGRADADO} text-[15px] font-black text-white`}>CP</span>
-            <span className="text-xl font-extrabold tracking-tight">Cotizador</span>
+            <span className="hidden text-xl font-extrabold tracking-tight min-[350px]:inline">Cotizador</span>
           </span>
           <BotonComprar chico texto={`Comprar · ${PRECIO}`} />
         </div>
@@ -182,7 +187,7 @@ export default function Comprar() {
         <div className="relative mx-auto max-w-3xl px-4 pb-12 pt-10 text-center md:pt-16">
           <p className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-[15px] text-white/70">
             <span className="h-2.5 w-2.5 rounded-full bg-green-400" />
-            Para instaladores de Sheetrock · RD
+            Para contratistas e instaladores · RD
           </p>
           <h1 className="mt-7 text-[2.7rem] font-black leading-[1.05] tracking-[-0.03em] md:text-7xl">
             De la medida
@@ -190,7 +195,7 @@ export default function Comprar() {
             <br />en un minuto.
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/65 md:text-xl">
-            Pon el largo y el ancho de cada área. El Cotizador saca los metros, las planchas y el total, y le manda al cliente un PDF con tu logo por WhatsApp. Tú solo cobras.
+            Pon las medidas de cada trabajo. El Cotizador saca el material y el total, y le manda al cliente un PDF con tu logo por WhatsApp. Cuando te aprueben, lo conviertes en factura y llevas tus cobros.
           </p>
           <div className="mx-auto mt-9 flex max-w-sm flex-col gap-3">
             <BotonComprar />
@@ -200,18 +205,18 @@ export default function Comprar() {
           </div>
 
           <a
-            href="#pdf"
+            href="#oficios"
             className="mx-auto mt-8 flex max-w-xl items-center gap-4 rounded-2xl border border-sky-400/40 bg-sky-400/10 px-5 py-4 text-left transition hover:bg-sky-400/15"
           >
             <span className="shrink-0 rounded-md bg-sky-400 px-3 py-1 text-xs font-black uppercase tracking-widest text-slate-950">Nuevo</span>
-            <span className="text-[16px] font-bold leading-snug">El cliente recibe un PDF profesional con tu logo, el anticipo y tus condiciones →</span>
+            <span className="text-[16px] font-bold leading-snug">Ahora para todos los oficios, con facturas y recibos de pago →</span>
           </a>
 
           <ul className="mx-auto mt-9 inline-flex flex-col gap-3.5 text-left text-[17px] text-white/70">
             {[
               [I.infinito, "Pago único, sin mensualidad"],
               [I.celular, "Se instala en tu celular y funciona sin internet"],
-              [I.pdf, "PDF con tu marca"],
+              [I.pdf, "Cotizaciones, facturas y recibos con tu marca"],
               [I.chat, "Soporte por WhatsApp"],
             ].map(([d, t]) => (
               <li key={t} className="flex items-center gap-3">
@@ -279,7 +284,7 @@ export default function Comprar() {
         <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Lo mejor del Cotizador</p>
         <h2 className="mt-4 max-w-2xl text-4xl font-black leading-[1.08] tracking-[-0.02em] md:text-5xl">Una cotización que se ve de empresa grande</h2>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/60">
-          Tu cliente recibe esto en su WhatsApp, antes de que tú te vayas de la obra: tu logo, cada área con su medida y sus planchas, el total, el anticipo y tus condiciones. Se lee bien en el celular y se puede imprimir.
+          Tu cliente recibe esto en su WhatsApp, antes de que tú te vayas de la obra: tu logo, cada trabajo con su medida y su material, el total, el anticipo y tus condiciones. Se lee bien en el celular y se puede imprimir.
         </p>
         <div className="mt-10 grid items-center gap-10 md:grid-cols-[1fr_1.1fr]">
           <PdfDemo />
@@ -296,6 +301,24 @@ export default function Comprar() {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* Oficios */}
+      <section id="oficios" className="mx-auto max-w-5xl scroll-mt-20 px-4 pb-16">
+        <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Para tu oficio</p>
+        <h2 className="mt-4 max-w-2xl text-4xl font-black leading-[1.08] tracking-[-0.02em]">Escoge lo que haces y ya trae tus trabajos</h2>
+        <p className="mt-4 max-w-2xl text-lg text-white/60">Cada oficio viene con sus trabajos y su material (planchas, galones, cajas, láminas…). Pones tus precios y agregas los que te falten.</p>
+        <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-5">
+          {OFICIOS.map((o) => (
+            <li key={o.id} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+              <span className="text-3xl" aria-hidden>
+                {o.emoji}
+              </span>
+              <p className="mt-2 hyphens-auto break-words font-extrabold leading-tight">{o.nombre}</p>
+              <p className="mt-1 text-sm text-white/50">{o.descripcion}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Antes / Ahora */}
@@ -366,10 +389,11 @@ export default function Comprar() {
               <ul className="mt-7 space-y-3 text-left text-[17px] text-white/80">
                 {[
                   "Cotizaciones ilimitadas",
-                  "PDF con tu logo y tu marca",
-                  "Envío directo por WhatsApp",
-                  "Tus precios por m² y metro lineal",
-                  "Historial y resumen del mes",
+                  "Facturas y recibos de pago (sin valor fiscal)",
+                  "Todos los oficios, con tus propios trabajos",
+                  "PDF con tu logo, directo por WhatsApp",
+                  "Tus precios por m², metro lineal o unidad",
+                  "Historial, cobros y lo que te deben",
                   "Respaldo de tus datos",
                   "Ayuda por WhatsApp para empezar",
                 ].map((x) => (

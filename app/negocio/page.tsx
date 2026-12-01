@@ -66,8 +66,11 @@ export default function MiNegocio() {
           </div>
           <input ref={inputLogo} type="file" accept="image/*" className="hidden" onChange={(e) => subirLogo(e.target.files?.[0])} />
         </div>
-        <Campo etiqueta="Nombre del negocio o tuyo *">{(id) => <Texto id={id} valor={n.nombre} onValor={(v) => set({ nombre: v })} placeholder="Ej. Sheetrock Pérez" />}</Campo>
-        <Campo etiqueta="Especialidad">{(id) => <Texto id={id} valor={n.especialidad} onValor={(v) => set({ especialidad: v })} placeholder="Ej. Techos y divisiones de Sheetrock" />}</Campo>
+        <Campo etiqueta="Nombre del negocio o tuyo *">{(id) => <Texto id={id} valor={n.nombre} onValor={(v) => set({ nombre: v })} placeholder="Ej. Remodelaciones Pérez" />}</Campo>
+        <Campo etiqueta="Especialidad">{(id) => <Texto id={id} valor={n.especialidad} onValor={(v) => set({ especialidad: v })} placeholder="Ej. Sheetrock, pintura y remodelaciones" />}</Campo>
+        <Campo etiqueta="RNC o cédula (opcional)" ayuda="Sale en tus cotizaciones, facturas y recibos.">
+          {(id) => <Texto id={id} inputMode="numeric" valor={n.rnc ?? ""} onValor={(v) => set({ rnc: v })} placeholder="Ej. 001-0000000-0" maxLength={20} />}
+        </Campo>
         <Campo etiqueta="Tu WhatsApp *">{(id) => <Texto id={id} type="tel" inputMode="tel" valor={n.whatsapp} onValor={(v) => set({ whatsapp: v })} placeholder="809-555-1234" />}</Campo>
         <Campo etiqueta="Zona donde trabajas">{(id) => <Texto id={id} valor={n.zona} onValor={(v) => set({ zona: v })} placeholder="Ej. Santo Domingo y Santiago" />}</Campo>
         <Campo etiqueta="Correo (opcional)" className="mb-0">

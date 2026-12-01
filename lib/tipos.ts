@@ -1,6 +1,18 @@
 export type Moneda = "RD$" | "US$";
-export type Unidad = "m2" | "ml";
+/** m2 = metro cuadrado · ml = metro lineal · und = por unidad (puntos, puertas, piezas…) */
+export type Unidad = "m2" | "ml" | "und";
 export type Estado = "Enviada" | "Aprobada" | "Rechazada";
+
+/**
+ * Material que se calcula aparte: planchas, galones, cajas, láminas…
+ * Cada pieza cubre `cubre` unidades de trabajo (ej. una plancha 4×8 cubre 2.97 m²).
+ * `capas` multiplica: caras de una división, manos de pintura…
+ */
+export interface Material {
+  nombre: string; // en plural: "planchas", "galones", "cajas"
+  cubre: number;
+  capas: number;
+}
 
 export interface Negocio {
   nombre: string;
@@ -8,6 +20,7 @@ export interface Negocio {
   whatsapp: string;
   zona: string;
   correo: string;
+  rnc?: string; // RNC o cédula, opcional (sale en los documentos)
   logo: string | null; // data URL comprimido
   logoAncho: number;
   logoAlto: number;
@@ -22,10 +35,13 @@ export interface Negocio {
 export interface TipoTrabajo {
   id: string;
   nombre: string;
+  oficio?: string; // para agrupar en la lista: "Sheetrock", "Pintura"…
   unidad: Unidad;
   manoObra: number; // precio por unidad
   materiales: number; // precio por unidad
-  planchasPorUnidad: number | null;
+  material?: Material | null;
+  /** @deprecated versión vieja (solo Sheetrock). Se convierte a `material` al leer. */
+  planchasPorUnidad?: number | null;
   desperdicioPct: number;
 }
 
@@ -39,6 +55,7 @@ export interface Partida {
   largo: string;
   ancho: string;
   metros: string;
+  unidades?: string; // para trabajos por unidad
 }
 
 export interface OtroCargo {
@@ -78,6 +95,22 @@ export interface ConfigCotizacion {
   condiciones: string;
 }
 
+/** Pago recibido de una factura. Cada pago tiene su recibo. */
+export interface Pago {
+  id: string;
+  recibo: string; // REC-0001
+  fecha: string; // ISO
+  monto: number;
+  nota: string; // "Anticipo", "Balance"…
+}
+
+/** Factura SIN valor fiscal hecha a partir de una cotización. */
+export interface Factura {
+  numero: string; // FAC-0001
+  fecha: string; // ISO
+  pagos: Pago[];
+}
+
 export interface Cotizacion extends Borrador {
   id: string;
   numero: string; // COT-0001
@@ -85,4 +118,5 @@ export interface Cotizacion extends Borrador {
   estado: Estado;
   config: ConfigCotizacion;
   total: number;
+  factura?: Factura;
 }

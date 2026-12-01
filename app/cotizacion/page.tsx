@@ -7,7 +7,8 @@ import { useApp } from "@/components/AppProvider";
 import { EstadoSelector } from "@/components/EstadoSelector";
 import { useAcciones } from "@/components/useAcciones";
 import { Boton, Dialogo, ICONOS, Icono, Tarjeta } from "@/components/ui";
-import { aNumero, calcularPartida, calcularTotales, formatoDinero, formatoFecha, formatoNumero, sumarDias, textoMedida } from "@/lib/calculos";
+import { FacturaPanel } from "@/components/FacturaPanel";
+import { aNumero, calcularPartida, calcularTotales, formatoDinero, formatoFecha, formatoNumero, sumarDias, textoMedida, textoPiezas } from "@/lib/calculos";
 
 function Detalle() {
   const params = useSearchParams();
@@ -43,7 +44,10 @@ function Detalle() {
           </svg>
         </Link>
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold tracking-tight">{c.numero}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">
+            {c.numero}
+            {c.factura && <span className="ml-2 align-middle text-sm font-bold text-primario">→ {c.factura.numero}</span>}
+          </h1>
           <p className="truncate text-[15px] text-slate-500">
             {formatoFecha(c.fecha)} · vence {formatoFecha(sumarDias(c.fecha, c.config.validezDias))}
           </p>
@@ -62,13 +66,13 @@ function Detalle() {
         <p className="text-3xl font-extrabold text-slate-900">{d(t.total)}</p>
         {t.anticipo > 0 && <p className="text-[15px] text-slate-600">Anticipo {d(t.anticipo)}</p>}
         <div className="mt-4 flex flex-col gap-2">
-          <Boton variante="whatsapp" onClick={() => enviar(c)}>
+          <Boton variante={c.factura ? "secundario" : "whatsapp"} onClick={() => enviar(c)}>
             <Icono d={ICONOS.whatsapp} />
-            Enviar por WhatsApp
+            {c.factura ? "Enviar cotización" : "Enviar por WhatsApp"}
           </Boton>
           <Boton variante="secundario" onClick={() => descargar(c)}>
             <Icono d={ICONOS.descargar} />
-            Solo descargar PDF
+            {c.factura ? "Descargar cotización" : "Solo descargar PDF"}
           </Boton>
         </div>
       </Tarjeta>
@@ -82,6 +86,8 @@ function Detalle() {
           }}
         />
       </Tarjeta>
+
+      {(c.estado !== "Rechazada" || c.factura) && <FacturaPanel c={c} />}
 
       <Tarjeta titulo="Cliente">
         <p className="text-lg font-semibold">{c.cliente.nombre}</p>
@@ -102,7 +108,7 @@ function Detalle() {
                 </div>
                 <p className="text-sm text-slate-500">
                   {p.tipo.nombre} · {textoMedida(p)}
-                  {r.planchas !== null && ` · ~${r.planchas} planchas`}
+                  {r.piezas !== null && ` · ${textoPiezas(r)}`}
                 </p>
               </li>
             );
@@ -156,7 +162,7 @@ function Detalle() {
       <Dialogo
         abierto={confirmarBorrar}
         titulo={`¿Borrar ${c.numero}?`}
-        mensaje={`La cotización de ${c.cliente.nombre} se borra para siempre.`}
+        mensaje={`La cotización de ${c.cliente.nombre}${c.factura ? `, su factura ${c.factura.numero} y sus pagos` : ""} se borra para siempre.`}
         textoConfirmar="Sí, borrar"
         peligro
         onCancelar={() => setConfirmarBorrar(false)}

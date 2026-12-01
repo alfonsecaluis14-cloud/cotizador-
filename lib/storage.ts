@@ -6,6 +6,8 @@ export const CLAVES = {
   preciosEditados: "cp_precios_editados",
   cotizaciones: "cp_cotizaciones",
   contador: "cp_contador",
+  contadorFac: "cp_contador_fac",
+  contadorRec: "cp_contador_rec",
   borrador: "cp_borrador",
 } as const;
 
@@ -48,7 +50,22 @@ export interface Respaldo {
   preciosEditados: boolean;
   cotizaciones: Cotizacion[];
   contador: number;
+  contadorFac: number;
+  contadorRec: number;
   borrador: Borrador | null;
+}
+
+/** Número más alto ya usado con ese prefijo (FAC-0007 → 7), para no repetir números. */
+function mayorNumero(cotizaciones: Cotizacion[], prefijo: "FAC" | "REC"): number {
+  let max = 0;
+  for (const c of cotizaciones) {
+    const nums = prefijo === "FAC" ? [c.factura?.numero] : (c.factura?.pagos ?? []).map((p) => p.recibo);
+    for (const n of nums) {
+      const v = Number(String(n ?? "").split("-")[1]);
+      if (Number.isFinite(v) && v > max) max = v;
+    }
+  }
+  return max;
 }
 
 export function validarRespaldo(datos: unknown): Respaldo | null {
@@ -65,6 +82,8 @@ export function validarRespaldo(datos: unknown): Respaldo | null {
     preciosEditados: Boolean(r.preciosEditados),
     cotizaciones: r.cotizaciones,
     contador: Number(r.contador) || r.cotizaciones.length,
+    contadorFac: Math.max(Number(r.contadorFac) || 0, mayorNumero(r.cotizaciones, "FAC")),
+    contadorRec: Math.max(Number(r.contadorRec) || 0, mayorNumero(r.cotizaciones, "REC")),
     borrador: r.borrador ?? null,
   };
 }

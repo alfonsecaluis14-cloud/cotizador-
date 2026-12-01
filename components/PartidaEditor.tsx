@@ -1,8 +1,20 @@
 "use client";
 
-import { calcularPartida, formatoDinero, formatoNumero } from "@/lib/calculos";
+import { UNIDAD_CORTA, calcularPartida, formatoDinero, formatoNumero } from "@/lib/calculos";
 import type { Moneda, Partida, TipoTrabajo } from "@/lib/tipos";
 import { Boton, Campo, ICONOS, Icono, NumeroTexto, Segmentado, Texto } from "./ui";
+
+/** Agrupa los tipos por oficio, respetando el orden en que el usuario los puso. */
+export function agruparPorOficio(tipos: TipoTrabajo[]): [string, TipoTrabajo[]][] {
+  const grupos = new Map<string, TipoTrabajo[]>();
+  for (const t of tipos) {
+    const k = t.oficio?.trim() || "";
+    grupos.set(k, [...(grupos.get(k) ?? []), t]);
+  }
+  // Si todos son del mismo oficio (o no tienen), sin encabezados.
+  if (grupos.size <= 1) return [["", tipos]];
+  return [...grupos.entries()].map(([k, v]) => [k || "Mis trabajos", v]);
+}
 
 export function PartidaEditor({
   partida,
@@ -22,7 +34,7 @@ export function PartidaEditor({
   const r = calcularPartida(partida);
   const set = (cambios: Partial<Partida>) => onCambio({ ...partida, ...cambios });
   const tipoExiste = tipos.some((t) => t.id === partida.tipo.id);
-  const esLineal = partida.tipo.unidad === "ml";
+  const unidad = partida.tipo.unidad;
 
   return (
     <div className="mb-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
@@ -45,11 +57,23 @@ export function PartidaEditor({
             className="block h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 focus:border-primario focus:outline-none focus:ring-2 focus:ring-primario/30"
           >
             {!tipoExiste && <option value={partida.tipo.id}>{partida.tipo.nombre}</option>}
-            {tipos.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.nombre}
-              </option>
-            ))}
+            {agruparPorOficio(tipos).map(([oficio, lista]) =>
+              oficio ? (
+                <optgroup key={oficio} label={oficio}>
+                  {lista.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.nombre}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : (
+                lista.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.nombre}
+                  </option>
+                ))
+              ),
+            )}
           </select>
         )}
       </Campo>
@@ -58,7 +82,11 @@ export function PartidaEditor({
         {(id) => <Texto id={id} valor={partida.descripcion} onValor={(v) => set({ descripcion: v })} placeholder="Ej. Techo sala" maxLength={80} />}
       </Campo>
 
-      {esLineal ? (
+      {unidad === "und" ? (
+        <Campo etiqueta="Cantidad (unidades)">
+          {(id) => <NumeroTexto id={id} valor={partida.unidades ?? ""} onValor={(v) => set({ unidades: v })} placeholder="0" inputMode="numeric" />}
+        </Campo>
+      ) : unidad === "ml" ? (
         <Campo etiqueta="Metros lineales">{(id) => <NumeroTexto id={id} valor={partida.metros} onValor={(v) => set({ metros: v })} placeholder="0" />}</Campo>
       ) : (
         <>
@@ -90,12 +118,14 @@ export function PartidaEditor({
       )}
 
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-xl bg-white p-3 text-[15px]">
-        <dt className="text-slate-500">{esLineal ? "Metros" : "Área"}</dt>
-        <dd className="text-right font-semibold">{formatoNumero(r.cantidad)} {esLineal ? "m" : "m²"}</dd>
-        {r.planchas !== null && (
+        <dt className="text-slate-500">{unidad === "ml" ? "Metros" : unidad === "und" ? "Cantidad" : "Área"}</dt>
+        <dd className="text-right font-semibold">
+          {formatoNumero(r.cantidad)} {UNIDAD_CORTA[unidad]}
+        </dd>
+        {r.piezas !== null && (
           <>
-            <dt className="text-slate-500">Planchas aprox.</dt>
-            <dd className="text-right font-semibold">{r.planchas}</dd>
+            <dt className="text-slate-500 first-letter:uppercase">{r.nombreMaterial} aprox.</dt>
+            <dd className="text-right font-semibold">{r.piezas}</dd>
           </>
         )}
         <dt className="text-slate-500">Materiales</dt>

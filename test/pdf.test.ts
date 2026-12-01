@@ -43,3 +43,44 @@ describe("PDF en casos difíciles", () => {
     }
   }
 });
+
+describe("factura y recibo (sin valor fiscal)", async () => {
+  const { tiposDeOficio } = await import("@/lib/oficios");
+  const pintura = tiposDeOficio("pintura");
+  const electricidad = tiposDeOficio("electricidad");
+  const base = cotizacion(1);
+  const c: Cotizacion = {
+    ...base,
+    total: 18500,
+    partidas: [
+      { id: "a", tipo: pintura[0], descripcion: "Sala", modo: "medidas", m2: "", largo: "5", ancho: "4", metros: "", unidades: "" },
+      { id: "b", tipo: electricidad[0], descripcion: "Cocina", modo: "medidas", m2: "", largo: "", ancho: "", metros: "", unidades: "3" },
+    ],
+    factura: {
+      numero: "FAC-0004",
+      fecha: "2026-12-02T12:00:00Z",
+      pagos: [
+        { id: "p1", recibo: "REC-0007", fecha: "2026-12-02T12:00:00Z", monto: 9000, nota: "Anticipo" },
+        { id: "p2", recibo: "REC-0008", fecha: "2026-12-05T12:00:00Z", monto: 9500, nota: "Balance final" },
+      ],
+    },
+  };
+  const negocio: Negocio = { ...NEGOCIO_VACIO, nombre: "Remodelaciones Pérez", whatsapp: "809-555-0000", rnc: "001-1234567-8" };
+
+  for (const [nombre, d] of [
+    ["cotizacion-oficios", { tipo: "cotizacion" }],
+    ["factura", { tipo: "factura" }],
+    ["recibo-1", { tipo: "recibo", pagoId: "p1" }],
+    ["recibo-2", { tipo: "recibo", pagoId: "p2" }],
+  ] as const) {
+    it(nombre, async () => {
+      const bytes = Buffer.from(await generarPdf(c, negocio, d).arrayBuffer());
+      expect(bytes.subarray(0, 4).toString()).toBe("%PDF");
+      if (salida) writeFileSync(`${salida}/${nombre}.pdf`, bytes);
+    });
+  }
+
+  it("no deja hacer factura de una cotización sin factura", () => {
+    expect(() => generarPdf({ ...c, factura: undefined }, negocio, { tipo: "factura" })).toThrow();
+  });
+});

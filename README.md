@@ -44,3 +44,12 @@ Abre http://localhost:3000. Para verla en tu celular (misma red WiFi), busca la 
 - `components/InstalarApp.tsx`: botón "Instalar en mi celular" (Android) y guía para iPhone.
 - `components/Bienvenida.tsx`: 3 pantallas la primera vez.
 - Link personal de activación: `https://TU-APP/?codigo=CP-XXXX-XXXX` (el panel /admin lo pone en el mensaje).
+
+## Oficios y facturas
+
+- `lib/oficios.ts`: catálogo de oficios (Sheetrock, pintura, cerámica, PVC, electricidad, plomería, albañilería,
+  impermeabilización, ebanistería, aluminio). Cada trabajo se cobra por m², metro lineal o unidad, y puede calcular
+  su material (planchas, galones, cajas…) con `material: { nombre, cubre, capas }`.
+- Los precios guardados con la versión vieja (`planchasPorUnidad`) se convierten solos al abrir la app.
+- `components/FacturaPanel.tsx`: convertir cotización en factura (FAC-0001), registrar pagos y recibos (REC-0001).
+  **Sin valor fiscal**: no sustituyen la factura electrónica (e-CF) de la DGII.

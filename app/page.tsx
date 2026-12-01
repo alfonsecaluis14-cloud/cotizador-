@@ -7,6 +7,7 @@ import { useApp } from "@/components/AppProvider";
 import { AvisoInstalar } from "@/components/InstalarApp";
 import { BotonAgregar, PartidaEditor } from "@/components/PartidaEditor";
 import { ResumenBar } from "@/components/ResumenBar";
+import { SelectorOficios } from "@/components/SelectorOficios";
 import { Boton, Campo, Dialogo, Encabezado, ICONOS, Icono, Interruptor, NumeroTexto, Segmentado, Tarjeta, Texto, AreaTexto } from "@/components/ui";
 import { calcularTotales, cantidadPartida } from "@/lib/calculos";
 import { borradorVacio } from "@/lib/defaults";
@@ -75,25 +76,37 @@ export default function NuevaCotizacion() {
     agregada.current = true;
     setB((x) => ({
       ...x,
-      partidas: [...x.partidas, { id: nuevoId(), tipo: { ...tipo }, descripcion: "", modo: "medidas", m2: "", largo: "", ancho: "", metros: "" }],
+      partidas: [...x.partidas, { id: nuevoId(), tipo: { ...tipo }, descripcion: "", modo: "medidas", m2: "", largo: "", ancho: "", metros: "", unidades: "" }],
     }));
   }
 
   /** Llena un cliente y dos partidas de prueba para practicar. */
   function cotizacionEjemplo() {
-    const buscar = (palabra: string, respaldo: number) =>
-      tipos.find((t) => t.nombre.toLowerCase().includes(palabra)) ?? tipos[Math.min(respaldo, tipos.length - 1)];
-    const techo = buscar("techo", 0);
-    const division = buscar("divisi", 1);
-    if (!techo || !division) return;
+    // Si tiene Sheetrock, el ejemplo clásico (techo y división); si no, sus dos primeros trabajos.
+    const techo = tipos.find((t) => t.nombre.toLowerCase().includes("techo de sheetrock"));
+    const division = tipos.find((t) => t.nombre.toLowerCase().includes("divisi"));
+    const elegidos = techo && division ? [techo, division] : [tipos[0], tipos[1] ?? tipos[0]];
+    if (!elegidos[0]) return;
+    const medidas = [
+      { m2: ["4.5", "3.8"], ml: "12", und: "4", desc: techo && division ? "Techo sala" : "Sala" },
+      { m2: ["3", "2.6"], ml: "6", und: "2", desc: techo && division ? "División cuarto" : "Habitación" },
+    ];
+    const partidas: Partida[] = elegidos.map((t, i) => ({
+      id: nuevoId(),
+      tipo: { ...t },
+      descripcion: medidas[i].desc,
+      modo: "medidas",
+      m2: "",
+      largo: t.unidad === "m2" ? medidas[i].m2[0] : "",
+      ancho: t.unidad === "m2" ? medidas[i].m2[1] : "",
+      metros: t.unidad === "ml" ? medidas[i].ml : "",
+      unidades: t.unidad === "und" ? medidas[i].und : "",
+    }));
     setErrores([]);
     setB({
       ...borradorVacio(),
       cliente: { nombre: "Cliente de ejemplo", telefono: "", direccion: "Santo Domingo", nota: "Cotización de práctica" },
-      partidas: [
-        { id: nuevoId(), tipo: { ...techo }, descripcion: "Techo sala", modo: "medidas", m2: "", largo: "4.5", ancho: "3.8", metros: "" },
-        { id: nuevoId(), tipo: { ...division }, descripcion: "División cuarto", modo: "medidas", m2: "", largo: "3", ancho: "2.6", metros: "" },
-      ],
+      partidas,
     });
     avisar("Ejemplo listo. Mira cómo cambia el total al editar.");
   }
@@ -163,16 +176,19 @@ export default function NuevaCotizacion() {
 
       <Tarjeta titulo="Partidas">
         {tipos.length === 0 ? (
-          <p className="text-[15px] text-slate-600">
-            No tienes tipos de trabajo.{" "}
-            <Link href="/negocio#tipos" className="font-semibold text-primario underline">
-              Agrégalos en Mi negocio
-            </Link>
-            .
-          </p>
+          <>
+            <p className="mb-3 text-[15px] text-slate-600">
+              <b>¿Qué trabajos haces?</b> Escoge tu oficio y te cargamos sus trabajos. Los precios los ajustas en{" "}
+              <Link href="/negocio#tipos" className="font-semibold text-primario underline">
+                Mi negocio
+              </Link>
+              .
+            </p>
+            <SelectorOficios compacto />
+          </>
         ) : (
           <>
-            {b.partidas.length === 0 && <p className="mb-3 text-[15px] text-slate-500">Agrega cada área que vas a trabajar: techo de la sala, pared del cuarto…</p>}
+            {b.partidas.length === 0 && <p className="mb-3 text-[15px] text-slate-500">Agrega cada trabajo: el techo de la sala, la pintura del cuarto, 3 puntos eléctricos…</p>}
             {b.partidas.map((p, i) => (
               <div key={p.id} ref={i === b.partidas.length - 1 ? ultimaPartida : undefined}>
                 <PartidaEditor

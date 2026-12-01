@@ -1,4 +1,4 @@
-import { nuevoId } from "./id";
+import { tiposDeOficio } from "./oficios";
 import type { Borrador, Negocio, TipoTrabajo } from "./tipos";
 
 /** Una plancha estándar de 4x8 pies mide 2.97 m². */
@@ -12,10 +12,11 @@ export const CONDICIONES_EJEMPLO =
 
 export const NEGOCIO_VACIO: Negocio = {
   nombre: "",
-  especialidad: "Instalación de Sheetrock",
+  especialidad: "",
   whatsapp: "",
   zona: "",
   correo: "",
+  rnc: "",
   logo: null,
   logoAncho: 0,
   logoAlto: 0,
@@ -27,17 +28,9 @@ export const NEGOCIO_VACIO: Negocio = {
   condiciones: CONDICIONES_EJEMPLO,
 };
 
+/** Trabajos de Sheetrock de ejemplo (se usan en pruebas y como respaldo). */
 export function tiposPorDefecto(): TipoTrabajo[] {
-  const una = 1 / M2_POR_PLANCHA;
-  const dos = 2 / M2_POR_PLANCHA;
-  return [
-    { id: nuevoId(), nombre: "Techo de Sheetrock", unidad: "m2", manoObra: 350, materiales: 450, planchasPorUnidad: una, desperdicioPct: 10 },
-    { id: nuevoId(), nombre: "Pared una cara", unidad: "m2", manoObra: 300, materiales: 400, planchasPorUnidad: una, desperdicioPct: 10 },
-    { id: nuevoId(), nombre: "División dos caras", unidad: "m2", manoObra: 550, materiales: 750, planchasPorUnidad: dos, desperdicioPct: 10 },
-    { id: nuevoId(), nombre: "Plafón / cielo falso", unidad: "m2", manoObra: 300, materiales: 500, planchasPorUnidad: null, desperdicioPct: 5 },
-    { id: nuevoId(), nombre: "Masilla y pintura", unidad: "m2", manoObra: 150, materiales: 100, planchasPorUnidad: null, desperdicioPct: 0 },
-    { id: nuevoId(), nombre: "Cornisa o moldura", unidad: "ml", manoObra: 200, materiales: 150, planchasPorUnidad: null, desperdicioPct: 5 },
-  ];
+  return tiposDeOficio("sheetrock");
 }
 
 export function borradorVacio(): Borrador {

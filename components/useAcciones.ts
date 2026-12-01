@@ -2,22 +2,24 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
-import { generarPdf, mensajeWhatsApp, nombreArchivoPdf } from "@/lib/pdf";
+import { generarPdf, mensajeWhatsApp, nombreArchivoPdf, type Documento } from "@/lib/pdf";
 import { CLAVES, escribir } from "@/lib/storage";
 import type { Borrador, Cotizacion } from "@/lib/tipos";
 import { descargarArchivo, enviarPorWhatsApp } from "@/lib/whatsapp";
 import { useApp } from "./AppProvider";
 
-/** Acciones que se usan en el historial y en el detalle de una cotización. */
+const COTIZACION: Documento = { tipo: "cotizacion" };
+
+/** Acciones que se usan en el historial y en el detalle: cotización, factura o recibo. */
 export function useAcciones() {
   const { negocio, avisar } = useApp();
   const router = useRouter();
 
   const pdf = useCallback(
-    (c: Cotizacion): Blob | null => {
+    (c: Cotizacion, d: Documento): Blob | null => {
       if (!negocio) return null;
       try {
-        return generarPdf(c, negocio);
+        return generarPdf(c, negocio, d);
       } catch {
         avisar("No se pudo crear el PDF. Intenta de nuevo.", "error");
         return null;
@@ -27,14 +29,14 @@ export function useAcciones() {
   );
 
   const enviar = useCallback(
-    async (c: Cotizacion) => {
-      const blob = pdf(c);
+    async (c: Cotizacion, d: Documento = COTIZACION) => {
+      const blob = pdf(c, d);
       if (!blob || !negocio) return;
       const r = await enviarPorWhatsApp({
         blob,
-        nombreArchivo: nombreArchivoPdf(c),
+        nombreArchivo: nombreArchivoPdf(c, d),
         telefono: c.cliente.telefono,
-        mensaje: mensajeWhatsApp(c, negocio),
+        mensaje: mensajeWhatsApp(c, negocio, d),
       });
       if (r === "descargado") avisar("PDF descargado. Adjúntalo en el chat de WhatsApp.");
     },
@@ -42,10 +44,10 @@ export function useAcciones() {
   );
 
   const descargar = useCallback(
-    (c: Cotizacion) => {
-      const blob = pdf(c);
+    (c: Cotizacion, d: Documento = COTIZACION) => {
+      const blob = pdf(c, d);
       if (!blob) return;
-      descargarArchivo(blob, nombreArchivoPdf(c));
+      descargarArchivo(blob, nombreArchivoPdf(c, d));
       avisar("PDF descargado");
     },
     [pdf, avisar],

@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Cotizador Pro",
     short_name: "Cotizador",
-    description: "Cotiza trabajos de Sheetrock en 1 minuto y manda el PDF por WhatsApp.",
+    description: "Cotiza, factura y cobra tus trabajos de construcción desde el celular. PDF con tu logo por WhatsApp.",
     start_url: "/",
     scope: "/",
     display: "standalone",
