@@ -38,6 +38,37 @@ export function explicarError(e: unknown): string {
   return `Error de Supabase${err.code ? ` (${err.code})` : ""}: ${msg.slice(0, 160) || "desconocido"}`;
 }
 
+/**
+ * Prueba la conexión directo y dice qué pasó, con la dirección que usa el servidor.
+ * No muestra la clave.
+ */
+export async function diagnosticarConexion(): Promise<string> {
+  const crudo = process.env.SUPABASE_URL || "";
+  const url = limpiarUrl(crudo);
+  const clave = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  const visible = JSON.stringify(crudo.length > 80 ? crudo.slice(0, 80) + "…" : crudo);
+  if (!url) return "SUPABASE_URL está vacía en Vercel.";
+  let host = "";
+  try {
+    host = new URL(url).host;
+  } catch {
+    return `SUPABASE_URL no es una dirección válida. El servidor está leyendo: ${visible}`;
+  }
+  try {
+    const r = await fetch(`${url}/rest/v1/`, { headers: { apikey: clave }, signal: AbortSignal.timeout(8000), cache: "no-store" });
+    if (r.status === 401 || r.status === 403)
+      return `Se conectó a ${host}, pero la clave no sirve para ese proyecto. Pega la Secret key (sb_secret_...) de ESE proyecto y haz Redeploy.`;
+    return `Se conectó a ${host} (respuesta ${r.status}). Si sigue fallando, revisa que corriste supabase/schema.sql.`;
+  } catch (e) {
+    const causa = (e as { cause?: { code?: string } }).cause?.code || (e as Error).name || "desconocida";
+    if (causa === "ENOTFOUND")
+      return `No existe ningún proyecto en ${host}. Revisa la URL letra por letra, o si el proyecto está pausado en Supabase. El servidor está leyendo: ${visible}`;
+    if (causa === "TimeoutError" || causa === "UND_ERR_CONNECT_TIMEOUT")
+      return `${host} no responde (tardó demasiado). Revisa en Supabase si el proyecto está pausado o iniciándose.`;
+    return `No se pudo conectar a ${host} (causa: ${causa}). El servidor está leyendo: ${visible}`;
+  }
+}
+
 export function ipDe(req: Request): string {
   const xff = req.headers.get("x-forwarded-for");
   if (xff) return xff.split(",")[0].trim();

@@ -25,3 +25,24 @@ describe("diagnóstico de Supabase", () => {
     expect(() => m2.supabaseAdmin()).toThrow(/publishable/);
   });
 });
+
+describe("diagnosticarConexion", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+  it("dice que el proyecto no existe y muestra lo que lee el servidor", async () => {
+    vi.stubEnv("SUPABASE_URL", "https://noexiste.supabase.co ");
+    vi.stubGlobal("fetch", () => Promise.reject(Object.assign(new TypeError("fetch failed"), { cause: { code: "ENOTFOUND" } })));
+    const { diagnosticarConexion } = await import("./supabase");
+    const m = await diagnosticarConexion();
+    expect(m).toMatch(/No existe ningún proyecto en noexiste.supabase.co/);
+    expect(m).toContain('"https://noexiste.supabase.co "');
+  });
+  it("detecta clave equivocada", async () => {
+    vi.stubEnv("SUPABASE_URL", "https://abc.supabase.co");
+    vi.stubGlobal("fetch", () => Promise.resolve(new Response("{}", { status: 401 })));
+    const { diagnosticarConexion } = await import("./supabase");
+    expect(await diagnosticarConexion()).toMatch(/la clave no sirve/);
+  });
+});
