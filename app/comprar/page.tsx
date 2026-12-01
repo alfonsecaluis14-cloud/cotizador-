@@ -15,7 +15,7 @@ const PRECIO = `US$${PRECIO_USD}`;
 /** Precio en pesos, redondeado a los RD$50 más cercanos (35 × 61.5 = 2,152.50 → RD$2,150). */
 const PRECIO_RD = `RD$${(Math.round((PRECIO_USD * TASA_DOLAR) / 50) * 50).toLocaleString("en-US")}`;
 const PRECIO_DOBLE = `${PRECIO} (${PRECIO_RD})`;
-const MENSAJE_COMPRA = `Hola, quiero comprar el Cotizador Pro (${PRECIO_DOBLE}, acceso de por vida)`;
+const MENSAJE_COMPRA = `Hola, quiero comprar el Cotizador Pro de por vida: ${PRECIO_DOBLE}`;
 const MENSAJE_DUDA = "Hola, tengo una pregunta sobre el Cotizador Pro";
 
 /**
