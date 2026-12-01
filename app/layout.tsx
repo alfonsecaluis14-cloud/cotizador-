@@ -2,10 +2,18 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppProvider } from "@/components/AppProvider";
 import { AppShell } from "@/components/AppShell";
+import { RegistrarSW } from "@/components/RegistrarSW";
 
 export const metadata: Metadata = {
   title: "Cotizador Pro",
   description: "Cotiza trabajos de Sheetrock en 1 minuto y manda el PDF por WhatsApp.",
+  applicationName: "Cotizador Pro",
+  appleWebApp: { capable: true, title: "Cotizador", statusBarStyle: "default" },
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -18,6 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="es">
       <body className="antialiased">
+        <RegistrarSW />
         <AppProvider>
           <AppShell>{children}</AppShell>
         </AppProvider>

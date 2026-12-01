@@ -8,7 +8,7 @@ export function Encabezado({ titulo, subtitulo, accion }: { titulo: string; subt
     <header className="flex items-end justify-between gap-3 px-4 pb-3 pt-5">
       <div className="min-w-0">
         <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">{titulo}</h1>
-        {subtitulo && <p className="mt-0.5 text-[15px] text-slate-500">{subtitulo}</p>}
+        {subtitulo && <p className="mt-0.5 truncate text-[15px] text-slate-500">{subtitulo}</p>}
       </div>
       {accion}
     </header>

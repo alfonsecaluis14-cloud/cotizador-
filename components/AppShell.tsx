@@ -1,9 +1,11 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { escribir, leer } from "@/lib/storage";
 import { Activacion } from "./Activacion";
 import { useApp } from "./AppProvider";
+import { Bienvenida } from "./Bienvenida";
 import { BottomNav } from "./BottomNav";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -22,6 +24,11 @@ function AppInterna({ children }: { children: React.ReactNode }) {
   const ruta = usePathname();
   const router = useRouter();
   const enNegocio = ruta.startsWith("/negocio");
+  // Bienvenida: solo para quien todavía no ha llenado su negocio y no la ha visto.
+  const [verBienvenida, setVerBienvenida] = useState(false);
+  useEffect(() => {
+    if (cargado && !negocioListo && !leer<boolean>("cp_bienvenida_vista", false)) setVerBienvenida(true);
+  }, [cargado, negocioListo]);
 
   useEffect(() => {
     if (cargado && !negocioListo && !enNegocio) router.replace("/negocio");
@@ -46,6 +53,15 @@ function AppInterna({ children }: { children: React.ReactNode }) {
         <div className="flex min-h-dvh items-center justify-center text-slate-400">Cargando…</div>
       )}
       <BottomNav bloqueada={!negocioListo} />
+      {verBienvenida && (
+        <Bienvenida
+          onTerminar={() => {
+            escribir("cp_bienvenida_vista", true);
+            setVerBienvenida(false);
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      )}
     </div>
   );
 }

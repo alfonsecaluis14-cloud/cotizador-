@@ -35,3 +35,12 @@ Abre http://localhost:3000. Para verla en tu celular (misma red WiFi), busca la 
 - `lib/server/`: Supabase, sesión de admin y límite de intentos (solo servidor)
 - `app/api/activar`, `app/api/verificar`, `app/api/admin/*`: rutas del servidor
 - `components/Activacion.tsx`: pantallas de activar, renovar y sin internet
+
+## App instalable y sin internet
+
+- `app/manifest.ts` + `public/icons/`: se instala en el celular como app.
+- `public/sw.js`: guarda las pantallas para abrir y cotizar sin internet. Las rutas `/api` y `/admin` nunca se guardan.
+  Solo se activa en producción (`npm run build && npm start` o Vercel).
+- `components/InstalarApp.tsx`: botón "Instalar en mi celular" (Android) y guía para iPhone.
+- `components/Bienvenida.tsx`: 3 pantallas la primera vez.
+- Link personal de activación: `https://TU-APP/?codigo=CP-XXXX-XXXX` (el panel /admin lo pone en el mensaje).

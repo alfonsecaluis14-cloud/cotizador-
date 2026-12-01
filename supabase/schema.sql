@@ -6,7 +6,7 @@ create table if not exists public.licencias (
   nombre           text not null default '',
   telefono         text not null default '',
   activa           boolean not null default true,
-  max_dispositivos integer not null default 2 check (max_dispositivos between 1 and 20),
+  max_dispositivos integer not null default 1 check (max_dispositivos between 1 and 20),
   vence_el         date,               -- null = sin vencimiento
   notas            text not null default '',
   creada_el        timestamptz not null default now()

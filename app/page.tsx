@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
+import { AvisoInstalar } from "@/components/InstalarApp";
 import { BotonAgregar, PartidaEditor } from "@/components/PartidaEditor";
 import { ResumenBar } from "@/components/ResumenBar";
-import { Campo, Dialogo, Encabezado, ICONOS, Icono, Interruptor, NumeroTexto, Segmentado, Tarjeta, Texto, AreaTexto } from "@/components/ui";
+import { Boton, Campo, Dialogo, Encabezado, ICONOS, Icono, Interruptor, NumeroTexto, Segmentado, Tarjeta, Texto, AreaTexto } from "@/components/ui";
 import { calcularTotales, cantidadPartida } from "@/lib/calculos";
 import { borradorVacio } from "@/lib/defaults";
 import { nuevoId } from "@/lib/id";
@@ -78,6 +79,25 @@ export default function NuevaCotizacion() {
     }));
   }
 
+  /** Llena un cliente y dos partidas de prueba para practicar. */
+  function cotizacionEjemplo() {
+    const buscar = (palabra: string, respaldo: number) =>
+      tipos.find((t) => t.nombre.toLowerCase().includes(palabra)) ?? tipos[Math.min(respaldo, tipos.length - 1)];
+    const techo = buscar("techo", 0);
+    const division = buscar("divisi", 1);
+    if (!techo || !division) return;
+    setErrores([]);
+    setB({
+      ...borradorVacio(),
+      cliente: { nombre: "Cliente de ejemplo", telefono: "", direccion: "Santo Domingo", nota: "Cotización de práctica" },
+      partidas: [
+        { id: nuevoId(), tipo: { ...techo }, descripcion: "Techo sala", modo: "medidas", m2: "", largo: "4.5", ancho: "3.8", metros: "" },
+        { id: nuevoId(), tipo: { ...division }, descripcion: "División cuarto", modo: "medidas", m2: "", largo: "3", ancho: "2.6", metros: "" },
+      ],
+    });
+    avisar("Ejemplo listo. Mira cómo cambia el total al editar.");
+  }
+
   function generar() {
     const errs: string[] = [];
     if (!b.cliente.nombre.trim()) errs.push("Escribe el nombre del cliente.");
@@ -92,7 +112,7 @@ export default function NuevaCotizacion() {
     if (!c) return;
     borrar(CLAVES.borrador);
     avisar(`Cotización ${c.numero} guardada`);
-    router.push(`/cotizacion/${c.id}?nueva=1`);
+    router.push(`/cotizacion?id=${encodeURIComponent(c.id)}&nueva=1`);
   }
 
   if (!listo || !negocio) return null;
@@ -104,12 +124,23 @@ export default function NuevaCotizacion() {
         subtitulo={negocio.nombre}
         accion={
           borradorTieneDatos(b) ? (
-            <button type="button" onClick={() => setConfirmarLimpiar(true)} className="min-h-12 rounded-xl px-3 text-[15px] font-semibold text-slate-500 active:bg-slate-100">
+            <button type="button" onClick={() => setConfirmarLimpiar(true)} className="min-h-12 shrink-0 whitespace-nowrap rounded-xl px-3 text-[15px] font-semibold text-slate-500 active:bg-slate-100">
               Empezar de nuevo
             </button>
           ) : undefined
         }
       />
+
+      <AvisoInstalar />
+
+      {!borradorTieneDatos(b) && tipos.length > 0 && (
+        <div className="mx-4 mb-4 rounded-2xl border border-dashed border-slate-300 p-4">
+          <p className="mb-3 text-[15px] text-slate-600">¿Primera vez? Practica con una cotización ya llena: un techo y una división.</p>
+          <Boton variante="secundario" className="w-full" onClick={cotizacionEjemplo}>
+            Hacer cotización de ejemplo
+          </Boton>
+        </div>
+      )}
 
       {errores.length > 0 && (
         <div role="alert" className="mx-4 mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-[15px] text-red-700">

@@ -97,7 +97,7 @@ function AccionesMensaje({ l }: { l: LicenciaAdmin }) {
 function CrearLicencia({ onCreada }: { onCreada: (l: LicenciaAdmin) => void }) {
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
-  const [max, setMax] = useState("2");
+  const [max, setMax] = useState("1");
   const [vence, setVence] = useState("");
   const [notas, setNotas] = useState("");
   const [error, setError] = useState("");
@@ -115,7 +115,7 @@ function CrearLicencia({ onCreada }: { onCreada: (l: LicenciaAdmin) => void }) {
           });
           setNombre("");
           setTelefono("");
-          setMax("2");
+          setMax("1");
           setVence("");
           setNotas("");
           onCreada(licencia);

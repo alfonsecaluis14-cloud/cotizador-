@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
+import { TarjetaInstalar } from "@/components/InstalarApp";
 import { Respaldo } from "@/components/Respaldo";
 import { TiposEditor } from "@/components/TiposEditor";
 import { AreaTexto, Boton, Campo, Encabezado, Interruptor, Numero, Segmentado, Tarjeta, Texto } from "@/components/ui";
@@ -112,6 +113,10 @@ export default function MiNegocio() {
           <TiposEditor />
         </Tarjeta>
       </div>
+
+      <Tarjeta titulo="Instalar en el celular">
+        <TarjetaInstalar />
+      </Tarjeta>
 
       <Tarjeta titulo="Respaldo">
         <Respaldo />

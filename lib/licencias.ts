@@ -95,14 +95,28 @@ export function estadoLocal(verificadoEl: string | null, ahora = Date.now()): Es
   return "verificar_ya"; // pasó el límite sin internet: hay que verificar
 }
 
+/** Link que abre la app con el código ya puesto. */
+export function linkActivacion(base: string, codigo: string): string {
+  return `${base.replace(/\/+$/, "")}/?codigo=${encodeURIComponent(codigo)}`;
+}
+
+/** Lee el código que viene en el link (?codigo=...). */
+export function codigoDelLink(search: string): string | null {
+  try {
+    return normalizarCodigo(new URLSearchParams(search).get("codigo") || "");
+  } catch {
+    return null;
+  }
+}
+
 export function mensajeBienvenida(opc: { nombre: string; codigo: string; link: string }): string {
   const nombre = opc.nombre.trim().split(/\s+/)[0] || "";
   return (
     `Hola${nombre ? " " + nombre : ""}, aquí tienes tu Cotizador Pro 👷\n\n` +
-    `Link: ${opc.link}\n` +
+    `Tu link personal (ya trae tu código):\n${linkActivacion(opc.link, opc.codigo)}\n\n` +
     `Tu código: *${opc.codigo}*\n\n` +
     `Para empezar:\n` +
-    `1. Abre el link en tu celular y pon tu código.\n` +
+    `1. Abre el link en TU celular y toca "Activar". Ese código solo sirve en un celular, no lo compartas.\n` +
     `2. Llena tu negocio, tu logo y tus precios en "Mi negocio".\n` +
     `3. Haz tu primera cotización y mándala por WhatsApp.\n\n` +
     `Cualquier duda, escríbeme por aquí.`

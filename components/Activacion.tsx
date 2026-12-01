@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { guardarLicencia, leerLicencia, llamarLicencia, type LicenciaLocal } from "@/lib/licenciaCliente";
-import { MENSAJE_PEDIR_CODIGO, WHATSAPP_VENTAS, estadoLocal, normalizarCodigo, type Motivo } from "@/lib/licencias";
+import { MENSAJE_PEDIR_CODIGO, WHATSAPP_VENTAS, codigoDelLink, estadoLocal, normalizarCodigo, type Motivo } from "@/lib/licencias";
 import { linkWhatsApp } from "@/lib/whatsapp";
 import { Boton, ICONOS, Icono } from "./ui";
 
@@ -84,8 +84,20 @@ export function Activacion({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const l = leerLicencia();
     licencia.current = l;
+    // Link personal: /?codigo=CP-XXXX-XXXX. Se quita de la barra para que no quede a la vista.
+    const delLink = codigoDelLink(window.location.search);
+    if (window.location.search.includes("codigo=")) {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("codigo");
+      window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+    }
     const e = estadoLocal(l?.verificadoEl ?? null);
     if (e === "activar") {
+      if (delLink) {
+        setCodigo(delLink);
+        setEstado({ tipo: "activar", aviso: "Tu código ya está puesto. Toca “Activar”." });
+        return;
+      }
       if (l?.codigo) setCodigo(l.codigo);
       setEstado({ tipo: "activar" });
     } else if (e === "usar") {

@@ -44,7 +44,7 @@ export async function POST(req: Request) {
   const fila = {
     nombre,
     telefono: String(b.telefono ?? "").trim().slice(0, 30),
-    max_dispositivos: Math.min(20, Math.max(1, Math.round(Number(b.max_dispositivos) || 2))),
+    max_dispositivos: Math.min(20, Math.max(1, Math.round(Number(b.max_dispositivos) || 1))),
     vence_el: fechaValida(b.vence_el),
     notas: String(b.notas ?? "").slice(0, 500),
   };

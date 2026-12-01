@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { EstadoSelector } from "@/components/EstadoSelector";
@@ -10,8 +10,9 @@ import { Boton, Dialogo, ICONOS, Icono, Tarjeta } from "@/components/ui";
 import { aNumero, calcularPartida, calcularTotales, formatoDinero, formatoFecha, formatoNumero, sumarDias, textoMedida } from "@/lib/calculos";
 
 function Detalle() {
-  const { id } = useParams<{ id: string }>();
-  const nueva = useSearchParams().get("nueva") === "1";
+  const params = useSearchParams();
+  const id = params.get("id");
+  const nueva = params.get("nueva") === "1";
   const router = useRouter();
   const { cotizaciones, actualizarCotizacion, borrarCotizacion, avisar } = useApp();
   const { enviar, descargar, duplicar } = useAcciones();

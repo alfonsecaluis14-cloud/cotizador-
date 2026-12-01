@@ -79,7 +79,7 @@ export default function Historial() {
         <ul className="space-y-3 px-4">
           {filtradas.map((c) => (
             <li key={c.id} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-              <Link href={`/cotizacion/${c.id}`} className="block">
+              <Link href={`/cotizacion?id=${encodeURIComponent(c.id)}`} className="block">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-lg font-bold">{c.cliente.nombre}</p>

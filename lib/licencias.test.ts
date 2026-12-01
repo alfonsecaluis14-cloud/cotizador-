@@ -51,3 +51,18 @@ describe("fechas", () => {
   it("hoy en RD (UTC-4)", () => expect(hoyRD(new Date("2026-12-02T02:00:00Z"))).toBe("2026-12-01"));
   it("sin vencimiento nunca vence", () => expect(estaVencida(null, "2099-01-01")).toBe(false));
 });
+
+describe("link personal", async () => {
+  const { codigoDelLink, linkActivacion, mensajeBienvenida } = await import("./licencias");
+  it("arma y lee el link", () => {
+    const link = linkActivacion("https://app.com/", "CP-ABCD-2345");
+    expect(link).toBe("https://app.com/?codigo=CP-ABCD-2345");
+    expect(codigoDelLink(new URL(link).search)).toBe("CP-ABCD-2345");
+    expect(codigoDelLink("?codigo=cpabcd2345")).toBe("CP-ABCD-2345");
+    expect(codigoDelLink("?codigo=basura")).toBeNull();
+    expect(codigoDelLink("")).toBeNull();
+  });
+  it("el mensaje de bienvenida trae el link personal", () => {
+    expect(mensajeBienvenida({ nombre: "Pedro Pérez", codigo: "CP-ABCD-2345", link: "https://app.com" })).toContain("https://app.com/?codigo=CP-ABCD-2345");
+  });
+});
