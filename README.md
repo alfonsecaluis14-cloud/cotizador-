@@ -1,5 +1,8 @@
 # Obrix
 
+> En la carpeta [`resuelvelo/`](resuelvelo/README.md) está **Resuélvelo**, otra app (servicios del hogar)
+> que se publica como un proyecto aparte en Vercel (Root Directory: `resuelvelo`).
+
 **Cotiza, factura y cobra.** App para maestros constructores (antes se llamaba *Cotizador Pro*).
 
 App web para que instaladores de Sheetrock coticen desde el celular y manden el PDF por WhatsApp.
