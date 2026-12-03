@@ -227,8 +227,8 @@ export function QuizCompra({ valor, moneda }: { valor: number; moneda: string })
 
           {e.paso === 3 && (
             <form onSubmit={enviar} noValidate>
-              <h2 id="quiz-titulo" className="text-2xl font-black tracking-tight">¿A dónde te mandamos tu código?</h2>
-              <p className="mt-1 text-slate-500">Te escribimos por WhatsApp para activarte la app.</p>
+              <h2 id="quiz-titulo" className="text-2xl font-black tracking-tight">¿A dónde te escribimos?</h2>
+              <p className="mt-1 text-slate-500">Por WhatsApp te damos acceso a la app en minutos.</p>
               <label htmlFor="quiz-nombre" className="mt-4 block text-[15px] font-semibold text-slate-700">
                 Tu nombre
               </label>
@@ -272,12 +272,21 @@ export function QuizCompra({ valor, moneda }: { valor: number; moneda: string })
                 disabled={enviando}
                 className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-lg font-extrabold text-white shadow-lg shadow-green-600/30 active:scale-[0.98] disabled:opacity-70"
               >
-                {enviando ? "Un momento…" : "Pedir mi código por WhatsApp"}
+                {enviando ? (
+                  "Un momento…"
+                ) : (
+                  <>
+                    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden>
+                      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91A9.86 9.86 0 0 0 12.04 2Zm5.8 14.03c-.25.69-1.44 1.33-1.98 1.38-.51.05-.98.24-3.3-.69-2.79-1.1-4.56-3.95-4.7-4.13-.14-.19-1.12-1.49-1.12-2.85 0-1.35.71-2.02.96-2.29.25-.28.55-.35.73-.35l.53.01c.17.01.4-.06.62.48.25.6.84 2.07.92 2.22.07.15.12.32.02.51-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.65-.15.27.1 1.7.8 1.99.95.29.15.48.22.55.34.07.12.07.69-.18 1.38Z" />
+                    </svg>
+                    Quiero Obrix ya
+                  </>
+                )}
               </button>
               <p className="mt-3 text-center text-sm text-slate-500">
-                {PRECIO_TEXTO} · Pago único · Sin mensualidades
+                Se abre WhatsApp para terminar tu compra.
                 <br />
-                Solo usamos tu número para tu compra.
+                {PRECIO_TEXTO} · Pago único · Sin mensualidades
               </p>
             </form>
           )}
