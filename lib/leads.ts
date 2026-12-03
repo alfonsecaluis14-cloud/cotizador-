@@ -55,11 +55,11 @@ export function numeroDudoso(digitos: string): boolean {
   if (Math.max(...conteo.values()) >= 5) return true;
   // Escaleras: 1234567, 7654321, 0123456…
   if ("01234567890".includes(ultimos7) || "09876543210".includes(ultimos7)) return true;
-  // Dominicanos: 1 + 809/829/849 + central (no empieza en 0 o 1, y no es 555) + 4 dígitos
+  // Dominicanos: 1 + 809/829/849 + central (no empieza en 0 o 1) + 4 dígitos
   if (/^1(809|829|849)/.test(digitos)) {
     if (digitos.length !== 11) return true;
     const central = digitos.slice(4, 7);
-    if (/^[01]/.test(central) || central === "555") return true;
+    if (/^[01]/.test(central)) return true;
   }
   // Números de 10 u 11 dígitos de Norteamérica con código de área inventado (000, 111, 123…)
   if (digitos.length === 11 && digitos.startsWith("1") && /^[01]|^(\d)\1\1$/.test(digitos.slice(1, 4))) return true;
