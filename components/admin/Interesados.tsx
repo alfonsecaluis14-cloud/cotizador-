@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Dialogo, Texto } from "@/components/ui";
-import { linkSeguimiento, telefonoBonito, type LeadAdmin } from "@/lib/leads";
+import { linkSeguimiento, numeroDudoso, telefonoBonito, type LeadAdmin } from "@/lib/leads";
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, { ...init, headers: { "Content-Type": "application/json" }, cache: "no-store" });
@@ -126,7 +126,10 @@ export function Interesados({ onCantidad, onCrearCodigo }: { onCantidad?: (sinCo
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate text-lg font-bold">{l.nombre}</p>
-                  <p className="font-mono text-[15px] text-slate-700">{telefonoBonito(l.whatsapp)}</p>
+                  <p className="font-mono text-[15px] text-slate-700">
+                    {telefonoBonito(l.whatsapp)}
+                    {numeroDudoso(l.whatsapp) && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 font-sans text-xs font-bold text-red-700">Número dudoso</span>}
+                  </p>
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="text-sm text-slate-500">{hace(l.creado_el)}</p>

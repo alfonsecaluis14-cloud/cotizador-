@@ -43,6 +43,29 @@ const limpio = (v: unknown, max: number) =>
     .trim()
     .slice(0, max);
 
+/**
+ * Números que se ven inventados: 809-800-0000, 809-555-5555, 809-123-4567…
+ * Recibe solo dígitos (ya normalizados). No es perfecto, pero quita los de relleno.
+ */
+export function numeroDudoso(digitos: string): boolean {
+  const ultimos7 = digitos.slice(-7);
+  const conteo = new Map<string, number>();
+  for (const c of ultimos7) conteo.set(c, (conteo.get(c) ?? 0) + 1);
+  // Un mismo dígito 5 o más veces en los últimos 7 (8000000, 5555555, 1100000…)
+  if (Math.max(...conteo.values()) >= 5) return true;
+  // Escaleras: 1234567, 7654321, 0123456…
+  if ("01234567890".includes(ultimos7) || "09876543210".includes(ultimos7)) return true;
+  // Dominicanos: 1 + 809/829/849 + central (no empieza en 0 o 1, y no es 555) + 4 dígitos
+  if (/^1(809|829|849)/.test(digitos)) {
+    if (digitos.length !== 11) return true;
+    const central = digitos.slice(4, 7);
+    if (/^[01]/.test(central) || central === "555") return true;
+  }
+  // Números de 10 u 11 dígitos de Norteamérica con código de área inventado (000, 111, 123…)
+  if (digitos.length === 11 && digitos.startsWith("1") && /^[01]|^(\d)\1\1$/.test(digitos.slice(1, 4))) return true;
+  return false;
+}
+
 /** Mismo chequeo en el quiz y en el servidor. */
 export function validarLead(datos: unknown): ResultadoValidacion {
   const d = (datos && typeof datos === "object" ? datos : {}) as Record<string, unknown>;
@@ -53,7 +76,8 @@ export function validarLead(datos: unknown): ResultadoValidacion {
   const nombre = limpio(d.nombre, 60);
   if (nombre.length < 2 || !/\p{L}/u.test(nombre)) return { ok: false, campo: "nombre", error: "Escribe tu nombre" };
   const whatsapp = normalizarTelefono(limpio(d.whatsapp, 30));
-  if (whatsapp.length < 10 || whatsapp.length > 15) return { ok: false, campo: "whatsapp", error: "Escribe tu WhatsApp completo, por ejemplo 809-555-1234" };
+  if (whatsapp.length < 10 || whatsapp.length > 15) return { ok: false, campo: "whatsapp", error: "Escribe tu WhatsApp completo, por ejemplo 809-321-4567" };
+  if (numeroDudoso(whatsapp)) return { ok: false, campo: "whatsapp", error: "Ese número no parece real. Escribe tu WhatsApp de verdad para poder darte acceso." };
   return { ok: true, lead: { nombre, whatsapp, oficio, como_cotiza: como } };
 }
 

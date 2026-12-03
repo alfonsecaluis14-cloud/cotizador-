@@ -257,7 +257,7 @@ export function QuizCompra({ valor, moneda }: { valor: number; moneda: string })
                 maxLength={30}
                 aria-invalid={error.campo === "whatsapp"}
                 aria-describedby={error.campo === "whatsapp" ? "quiz-error" : undefined}
-                placeholder="809-555-1234"
+                placeholder="809-000-0000"
                 className="mt-1 min-h-14 w-full rounded-xl border-2 border-slate-200 px-4 text-lg outline-none focus:border-orange-500 aria-[invalid=true]:border-red-500"
               />
               {/* Campo trampa para robots: las personas no lo ven */}

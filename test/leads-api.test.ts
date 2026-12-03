@@ -18,7 +18,7 @@ const { enviarAHoja, urlHojaValida, fechaRD } = await import("@/lib/server/leads
 const admin = await import("@/app/api/admin/leads/route");
 const adminId = await import("@/app/api/admin/leads/[id]/route");
 
-const bueno = { oficio: "Pintura", como_cotiza: "Por nota de voz o mensaje", nombre: "Ana Rosario", whatsapp: "829 555 2222" };
+const bueno = { oficio: "Pintura", como_cotiza: "Por nota de voz o mensaje", nombre: "Ana Rosario", whatsapp: "829 347 2861" };
 const enviar = (body: object, ip = "1.1.1.1") =>
   POST(new Request("http://x/api/leads", { method: "POST", headers: { "x-forwarded-for": ip }, body: JSON.stringify(body) }));
 
@@ -39,7 +39,7 @@ describe("POST /api/leads", () => {
     expect(await r.json()).toMatchObject({ ok: true, guardado: true, hoja: "sin_configurar" });
     expect(db.tablas.leads).toHaveLength(1);
     const fila = db.tablas.leads[0];
-    expect(fila).toMatchObject({ nombre: "Ana Rosario", whatsapp: "18295552222", oficio: "Pintura", como_cotiza: "Por nota de voz o mensaje" });
+    expect(fila).toMatchObject({ nombre: "Ana Rosario", whatsapp: "18293472861", oficio: "Pintura", como_cotiza: "Por nota de voz o mensaje" });
     expect(String(fila.ip_hash)).toMatch(/^[0-9a-f]{32}$/);
     expect(JSON.stringify(fila)).not.toContain("1.1.1.1");
   });
@@ -65,9 +65,9 @@ describe("POST /api/leads", () => {
   });
 
   it("frena a quien llena el quiz en bucle (8 por hora por conexión)", async () => {
-    for (let i = 0; i < 8; i++) expect((await enviar({ ...bueno, whatsapp: `80955500${String(i).padStart(2, "0")}` }, "9.9.9.9")).status).toBe(200);
-    expect((await enviar({ ...bueno, whatsapp: "8095559999" }, "9.9.9.9")).status).toBe(429);
-    expect((await enviar({ ...bueno, whatsapp: "8095559999" }, "8.8.8.8")).status).toBe(200);
+    for (let i = 0; i < 8; i++) expect((await enviar({ ...bueno, whatsapp: `80962381${String(i).padStart(2, "0")}` }, "9.9.9.9")).status).toBe(200);
+    expect((await enviar({ ...bueno, whatsapp: "8096239475" }, "9.9.9.9")).status).toBe(429);
+    expect((await enviar({ ...bueno, whatsapp: "8096239475" }, "8.8.8.8")).status).toBe(200);
   });
 
   it("si Supabase falla, igual responde bien para que el quiz abra WhatsApp", async () => {
@@ -88,8 +88,8 @@ describe("POST /api/leads", () => {
     const [url, init] = fetchFalso.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe(URL_HOJA);
     const cuerpo = JSON.parse(String(init.body));
-    expect(cuerpo).toMatchObject({ secreto: "clave-larga", nombre: "Ana Rosario", whatsapp: "829-555-2222", oficio: "Pintura", repetido: "" });
-    expect(cuerpo.escribirle).toMatch(/^https:\/\/wa\.me\/18295552222\?text=/);
+    expect(cuerpo).toMatchObject({ secreto: "clave-larga", nombre: "Ana Rosario", whatsapp: "829-347-2861", oficio: "Pintura", repetido: "" });
+    expect(cuerpo.escribirle).toMatch(/^https:\/\/wa\.me\/18293472861\?text=/);
     expect(cuerpo.fecha).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
   });
 });
