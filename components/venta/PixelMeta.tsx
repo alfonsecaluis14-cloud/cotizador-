@@ -2,10 +2,11 @@
 
 import Script from "next/script";
 import { useEffect } from "react";
+import { PIXEL_META_ID } from "@/lib/config";
 
 /**
  * Píxel de Meta (Facebook/Instagram), solo en la página de venta.
- * Se activa poniendo NEXT_PUBLIC_META_PIXEL_ID en Vercel. Sin esa variable no carga nada.
+ * El número está en lib/config.ts (PIXEL_META_ID); NEXT_PUBLIC_META_PIXEL_ID en Vercel lo reemplaza.
  *
  * Eventos:
  * - PageView y ViewContent al abrir la página.
@@ -13,7 +14,7 @@ import { useEffect } from "react";
  * - Contact al tocar "tengo una pregunta" (data-evento="Contact").
  * La compra se cierra por WhatsApp, así que Meta no puede ver el pago: Lead es la conversión a optimizar.
  */
-const ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "").trim();
+const ID = PIXEL_META_ID;
 const ID_VALIDO = /^\d{6,20}$/.test(ID);
 
 type Fbq = (accion: string, evento: string, datos?: Record<string, unknown>) => void;

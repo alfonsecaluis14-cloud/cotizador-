@@ -92,8 +92,8 @@ precio dibujado: hay que regenerarla si cambia.
 
 Solo se carga en la página de venta `/comprar`, nunca dentro de la app.
 
-1. En Vercel → Settings → Environment Variables agrega `NEXT_PUBLIC_META_PIXEL_ID` con el número de tu píxel.
-2. Haz Redeploy.
+El número del píxel está en `lib/config.ts` (`PIXEL_META_ID`). Para cambiarlo sin tocar el código,
+agrega `NEXT_PUBLIC_META_PIXEL_ID` en Vercel → Settings → Environment Variables y haz Redeploy.
 
 Eventos: `PageView` y `ViewContent` al abrir la página, `Lead` (con valor US$70) al tocar un botón de compra
 y `Contact` al tocar "Escríbenos por WhatsApp". El pago se cierra por WhatsApp, así que en los anuncios
