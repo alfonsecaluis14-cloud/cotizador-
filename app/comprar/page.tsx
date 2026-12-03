@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { VideoComoFunciona } from "@/components/venta/VideoComoFunciona";
+import { WhatsAppFlotante } from "@/components/venta/WhatsAppFlotante";
 import { PixelMeta } from "@/components/venta/PixelMeta";
 import { ProgresoScroll } from "@/components/venta/ProgresoScroll";
 import { QuizCompra } from "@/components/venta/QuizCompra";
@@ -474,16 +475,9 @@ export default function Comprar() {
       </footer>
 
       {/* Botón flotante de WhatsApp */}
-      <a
-        href={wa(MENSAJE_COMPRA)}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Comprar por WhatsApp"
-        data-evento="Comprar"
-        className="fixed bottom-5 right-5 z-40 flex h-16 w-16 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-black/40 transition active:scale-95"
-      >
+      <WhatsAppFlotante href={wa(MENSAJE_COMPRA)}>
         <IconoWhatsApp className="h-9 w-9" />
-      </a>
+      </WhatsAppFlotante>
     </div>
   );
 }

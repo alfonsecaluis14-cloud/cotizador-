@@ -19,7 +19,7 @@ export function VideoComoFunciona() {
   }
 
   return (
-    <div className="relative mx-auto w-full max-w-[340px] overflow-hidden rounded-[2rem] border border-white/15 bg-slate-900 shadow-2xl shadow-sky-500/10">
+    <div data-video-venta className="relative mx-auto w-full max-w-[340px] overflow-hidden rounded-[2rem] border border-white/15 bg-slate-900 shadow-2xl shadow-sky-500/10">
       <video
         ref={video}
         src={VIDEO}
