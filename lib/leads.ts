@@ -2,7 +2,7 @@
  * Quiz de compra de la página de venta: preguntas, validación y mensaje de WhatsApp.
  * Se usa en el navegador (quiz) y en el servidor (/api/leads), así que no puede importar nada del servidor.
  */
-import { NOMBRE_APP, PRECIO_TEXTO, WHATSAPP_VENTAS } from "./config";
+import { NOMBRE_APP, PRECIO_RD_TEXTO, PRECIO_TEXTO, WHATSAPP_VENTAS } from "./config";
 import { CATEGORIAS } from "./oficios";
 import { linkWhatsApp, normalizarTelefono } from "./whatsapp";
 
@@ -68,14 +68,18 @@ export function linkWhatsAppVentas(l: Pick<DatosLead, "nombre" | "oficio">): str
 }
 
 /** Para escribirle tú al interesado desde /admin o desde la hoja de Google. */
-export function mensajeSeguimiento(l: Pick<DatosLead, "nombre" | "oficio">): string {
-  const nombre = l.nombre.split(" ")[0];
-  const para = l.oficio === OTRO_OFICIO ? "" : ` para ${l.oficio}`;
-  return `Hola ${nombre}, te escribo de ${NOMBRE_APP} 👷 Vi que te interesa la app${para}. ¿Te la activo hoy? Es un solo pago de ${PRECIO_TEXTO}, sin mensualidades.`;
+export function mensajeSeguimiento(): string {
+  const precio = PRECIO_RD_TEXTO ? `${PRECIO_RD_TEXTO} (${PRECIO_TEXTO})` : PRECIO_TEXTO;
+  return [
+    `Saludos, ¿qué tal? Soy Luis Alfonseca, el creador de ${NOMBRE_APP}.`,
+    "Con esta herramienta haces cotizaciones con tu logo en 1 minuto, las conviertes en factura y llevas seguimiento de lo que te deben y cuánto dinero has generado, todo desde el celular.",
+    `Pago único de ${precio}, sin mensualidades.`,
+    "¿Te la activo hoy?",
+  ].join("\n\n");
 }
 
-export function linkSeguimiento(l: Pick<DatosLead, "nombre" | "oficio" | "whatsapp">): string {
-  return linkWhatsApp(l.whatsapp, mensajeSeguimiento(l));
+export function linkSeguimiento(l: Pick<DatosLead, "whatsapp">): string {
+  return linkWhatsApp(l.whatsapp, mensajeSeguimiento());
 }
 
 /** "18095551234" → "809-555-1234" (o tal cual si no es dominicano). */

@@ -36,8 +36,8 @@ describe("quiz de compra", () => {
     expect(mensajeLead({ nombre: "Juan", oficio: "Pintura" })).toBe("Hola, soy Juan. Trabajo Pintura. Quiero Obrix (US$47, pago único)");
     expect(mensajeLead({ nombre: "Juan", oficio: "Otro" })).toBe("Hola, soy Juan. Quiero Obrix (US$47, pago único)");
     expect(linkWhatsAppVentas({ nombre: "Juan", oficio: "Pintura" })).toMatch(/^https:\/\/wa\.me\/18097568318\?text=Hola%2C%20soy%20Juan/);
-    expect(decodeURIComponent(linkSeguimiento({ nombre: "Juan Pérez", oficio: "Pintura", whatsapp: "18095551234" }))).toBe(
-      "https://wa.me/18095551234?text=Hola Juan, te escribo de Obrix 👷 Vi que te interesa la app para Pintura. ¿Te la activo hoy? Es un solo pago de US$47, sin mensualidades.",
+    expect(decodeURIComponent(linkSeguimiento({ whatsapp: "18095551234" }))).toBe(
+      "https://wa.me/18095551234?text=Saludos, ¿qué tal? Soy Luis Alfonseca, el creador de Obrix.\n\nCon esta herramienta haces cotizaciones con tu logo en 1 minuto, las conviertes en factura y llevas seguimiento de lo que te deben y cuánto dinero has generado, todo desde el celular.\n\nPago único de RD$2,900 (US$47), sin mensualidades.\n\n¿Te la activo hoy?",
     );
   });
 
