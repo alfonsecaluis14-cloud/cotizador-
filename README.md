@@ -95,6 +95,22 @@ Solo se carga en la página de venta `/comprar`, nunca dentro de la app.
 El número del píxel está en `lib/config.ts` (`PIXEL_META_ID`). Para cambiarlo sin tocar el código,
 agrega `NEXT_PUBLIC_META_PIXEL_ID` en Vercel → Settings → Environment Variables y haz Redeploy.
 
-Eventos: `PageView` y `ViewContent` al abrir la página, `Lead` (con el valor del precio) al tocar un botón de compra
-y `Contact` al tocar "Escríbenos por WhatsApp". El pago se cierra por WhatsApp, así que en los anuncios
-optimiza por **Lead**.
+Eventos: `PageView` y `ViewContent` al abrir la página, `InitiateCheckout` al tocar un botón de compra,
+`Lead` (con el valor del precio, una vez por visita) al terminar el quiz con nombre y WhatsApp, y `Contact`
+al tocar "Escríbenos por WhatsApp". El pago se cierra por WhatsApp, así que en los anuncios optimiza por **Lead**.
+
+## Quiz de compra e interesados
+
+Al tocar "Comprar" se abre un quiz de 3 pasos (`components/venta/QuizCompra.tsx`): oficio, cómo cotiza hoy,
+nombre y WhatsApp. Al terminar se guarda en Supabase (tabla `leads`, ver `supabase/schema.sql`) y se abre
+WhatsApp con el mensaje ya escrito. Si Supabase falla, el quiz igual abre WhatsApp.
+
+- En **/admin → Interesados** ves a todos, aunque no te hayan escrito, con botón "Escribirle" y "Crear su código".
+- Límite: 8 formularios por hora por conexión, y el mismo WhatsApp en 30 días actualiza la fila en vez de repetirla.
+
+### Copia en Google Sheets (opcional)
+
+1. Crea una hoja de Google. Ve a **Extensiones → Apps Script** y pega `docs/google-sheets-leads.gs`.
+2. Cambia `CLAVE_SECRETA` por una clave larga inventada por ti.
+3. **Implementar → Nueva implementación → Aplicación web** (Ejecutar como: Yo · Acceso: Cualquier usuario) y copia la URL `/exec`.
+4. En Vercel agrega `GOOGLE_SHEET_WEBHOOK_URL` (esa URL) y `GOOGLE_SHEET_SECRETO` (la misma clave), y haz Redeploy.

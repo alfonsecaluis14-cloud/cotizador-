@@ -46,3 +46,27 @@ revoke all on public.licencias, public.activaciones, public.intentos_fallidos fr
 grant usage on schema public to service_role;
 grant select, insert, update, delete on public.licencias, public.activaciones, public.intentos_fallidos to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- ------------------------------------------------------------------
+-- Interesados que llenan el quiz de la página de venta (/comprar).
+-- ------------------------------------------------------------------
+create table if not exists public.leads (
+  id           bigint generated always as identity primary key,
+  creado_el    timestamptz not null default now(),
+  nombre       text not null,
+  whatsapp     text not null,
+  oficio       text not null default '',
+  como_cotiza  text not null default '',
+  veces        integer not null default 1,      -- cuántas veces llenó el quiz
+  contactado   boolean not null default false,
+  notas        text not null default '',
+  ip_hash      text not null default ''          -- huella de la IP (no la IP) para frenar abusos
+);
+create index if not exists leads_creado_idx on public.leads (creado_el desc);
+create index if not exists leads_whatsapp_idx on public.leads (whatsapp);
+create index if not exists leads_ip_idx on public.leads (ip_hash, creado_el);
+
+alter table public.leads enable row level security;
+revoke all on public.leads from anon, authenticated;
+grant select, insert, update, delete on public.leads to service_role;
+grant usage, select on all sequences in schema public to service_role;

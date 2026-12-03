@@ -3,7 +3,7 @@ type Fila = Record<string, unknown>;
 type Filtro = (f: Fila) => boolean;
 
 export function crearFakeDb() {
-  const tablas: Record<string, Fila[]> = { licencias: [], activaciones: [], intentos_fallidos: [] };
+  const tablas: Record<string, Fila[]> = { licencias: [], activaciones: [], intentos_fallidos: [], leads: [] };
   let idSeq = 1;
 
   function query(tabla: string) {
@@ -32,6 +32,7 @@ export function crearFakeDb() {
       maybeSingle() { uno = "maybe"; return q; },
       single() { uno = "single"; return q; },
       limit(n: number) { limite = n; return q; },
+      order() { return q; },
       then(ok: (r: unknown) => unknown, mal?: (e: unknown) => unknown) {
         return Promise.resolve(ejecutar()).then(ok, mal);
       },

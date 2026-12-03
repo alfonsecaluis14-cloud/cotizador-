@@ -7,6 +7,8 @@ import { formatoFecha } from "@/lib/calculos";
 import { PRECIO_TEXTO, PRECIO_USD } from "@/lib/config";
 import { hoyRD, mensajeBienvenida } from "@/lib/licencias";
 import { linkWhatsApp } from "@/lib/whatsapp";
+import { Interesados } from "@/components/admin/Interesados";
+import { telefonoBonito, type LeadAdmin } from "@/lib/leads";
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, { ...init, headers: { "Content-Type": "application/json" }, cache: "no-store" });
@@ -128,9 +130,9 @@ function MontoEditable({ id, valor, onGuardar }: { id: string; valor: number; on
   );
 }
 
-function CrearLicencia({ onCreada }: { onCreada: (l: LicenciaAdmin) => void }) {
-  const [nombre, setNombre] = useState("");
-  const [telefono, setTelefono] = useState("");
+function CrearLicencia({ onCreada, inicial }: { onCreada: (l: LicenciaAdmin) => void; inicial?: { nombre: string; telefono: string } }) {
+  const [nombre, setNombre] = useState(inicial?.nombre ?? "");
+  const [telefono, setTelefono] = useState(inicial?.telefono ?? "");
   const [max, setMax] = useState("1");
   const [vence, setVence] = useState("");
   const [notas, setNotas] = useState("");
@@ -279,6 +281,14 @@ export default function Admin() {
   const [busqueda, setBusqueda] = useState("");
   const [recienCreada, setRecienCreada] = useState<LicenciaAdmin | null>(null);
   const [aLiberar, setALiberar] = useState<LicenciaAdmin | null>(null);
+  const [vista, setVista] = useState<"codigos" | "interesados">("codigos");
+  const [pendientes, setPendientes] = useState<number | null>(null);
+  const [desdeLead, setDesdeLead] = useState<{ nombre: string; telefono: string; n: number } | null>(null);
+  const crearDesdeLead = useCallback((l: LeadAdmin) => {
+    setDesdeLead((x) => ({ nombre: l.nombre, telefono: telefonoBonito(l.whatsapp), n: (x?.n ?? 0) + 1 }));
+    setVista("codigos");
+    setTimeout(() => document.getElementById("crear-codigo")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }, []);
 
   const cargar = useCallback(async () => {
     try {
@@ -335,7 +345,7 @@ export default function Admin() {
     <main className="mx-auto max-w-2xl px-4 pb-16 pt-6">
       <header className="mb-5 flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">Códigos de acceso</h1>
+          <h1 className="text-2xl font-extrabold">{vista === "codigos" ? "Códigos de acceso" : "Interesados"}</h1>
           <p className="text-slate-500">Obrix · Admin</p>
         </div>
         <button
@@ -351,6 +361,31 @@ export default function Admin() {
         </button>
       </header>
 
+      <div role="tablist" aria-label="Sección" className="mb-5 grid grid-cols-2 gap-1 rounded-2xl bg-slate-200/70 p-1">
+        {(
+          [
+            ["codigos", "Códigos"],
+            ["interesados", "Interesados"],
+          ] as const
+        ).map(([v, t]) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={vista === v}
+            onClick={() => setVista(v)}
+            className={`min-h-12 rounded-xl text-[15px] font-bold transition ${vista === v ? "bg-white text-slate-900 shadow" : "text-slate-600"}`}
+          >
+            {t}
+            {v === "interesados" && !!pendientes && <span className="ml-1.5 rounded-full bg-orange-600 px-2 py-0.5 text-xs text-white">{pendientes}</span>}
+          </button>
+        ))}
+      </div>
+
+      {vista === "interesados" ? (
+        <Interesados onCantidad={setPendientes} onCrearCodigo={crearDesdeLead} />
+      ) : (
+        <>
       {error && (
         <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-red-700">
           {error}
@@ -375,9 +410,11 @@ export default function Admin() {
         </div>
       </section>
 
-      <section className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <section id="crear-codigo" className="mb-5 scroll-mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 className="mb-3 text-lg font-bold">Crear código nuevo</h2>
         <CrearLicencia
+          key={desdeLead?.n ?? 0}
+          inicial={desdeLead ?? undefined}
           onCreada={(l) => {
             setLicencias((ls) => [l, ...(ls ?? [])]);
             setRecienCreada(l);
@@ -411,6 +448,8 @@ export default function Admin() {
           </ul>
         )}
       </section>
+        </>
+      )}
 
       <Dialogo
         abierto={!!aLiberar}

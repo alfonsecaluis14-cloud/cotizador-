@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { useEffect } from "react";
 import { PIXEL_META_ID } from "@/lib/config";
+import { eventoPixel } from "@/lib/pixel";
 
 /**
  * Píxel de Meta (Facebook/Instagram), solo en la página de venta.
@@ -10,32 +11,23 @@ import { PIXEL_META_ID } from "@/lib/config";
  *
  * Eventos:
  * - PageView y ViewContent al abrir la página.
- * - Lead al tocar un botón de compra (elementos con data-evento="Lead").
+ * - InitiateCheckout al tocar un botón de compra, y Lead al terminar el quiz (los dos en QuizCompra).
  * - Contact al tocar "tengo una pregunta" (data-evento="Contact").
- * La compra se cierra por WhatsApp, así que Meta no puede ver el pago: Lead es la conversión a optimizar.
+ * La compra se cierra por WhatsApp, así que Meta no puede ver el pago: Lead (quiz con nombre y WhatsApp) es la conversión a optimizar.
  */
 const ID = PIXEL_META_ID;
 const ID_VALIDO = /^\d{6,20}$/.test(ID);
-
-type Fbq = (accion: string, evento: string, datos?: Record<string, unknown>) => void;
-
-function fbq(...args: Parameters<Fbq>) {
-  const f = (window as unknown as { fbq?: Fbq }).fbq;
-  if (typeof f === "function") f(...args);
-}
 
 export function PixelMeta({ valor, moneda }: { valor: number; moneda: string }) {
   useEffect(() => {
     if (!ID_VALIDO) return;
     const alTocar = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest?.("[data-evento]");
-      const evento = el?.getAttribute("data-evento");
-      if (evento === "Lead") fbq("track", "Lead", { value: valor, currency: moneda, content_name: "Obrix" });
-      else if (evento === "Contact") fbq("track", "Contact");
+      if (el?.getAttribute("data-evento") === "Contact") eventoPixel("Contact");
     };
     document.addEventListener("click", alTocar, { capture: true });
     return () => document.removeEventListener("click", alTocar, { capture: true });
-  }, [valor, moneda]);
+  }, []);
 
   if (!ID_VALIDO) return null;
   return (
