@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { DemoApp } from "@/components/venta/DemoApp";
+import { PixelMeta } from "@/components/venta/PixelMeta";
 import { ProgresoScroll } from "@/components/venta/ProgresoScroll";
-import { INCLUYE_TEXTO, MENSAJE_COMPRA, NOMBRE_APP, PAGO_UNICO_TEXTO, PRECIO_CON_PESOS, PRECIO_RD_TEXTO, PRECIO_TEXTO, WHATSAPP_VENTAS } from "@/lib/config";
+import { INCLUYE_TEXTO, MENSAJE_COMPRA, NOMBRE_APP, PAGO_UNICO_TEXTO, PRECIO_CON_PESOS, PRECIO_RD_TEXTO, PRECIO_TEXTO, PRECIO_USD, WHATSAPP_VENTAS } from "@/lib/config";
 import { OFICIOS } from "@/lib/oficios";
 
 /* ------------------------------------------------------------------ */
@@ -87,6 +88,7 @@ function BotonComprar({ texto = `Comprar ${NOMBRE_APP} · ${PRECIO}`, className 
       href={wa(MENSAJE_COMPRA)}
       target="_blank"
       rel="noopener noreferrer"
+      data-evento="Lead"
       className={`inline-flex items-center justify-center rounded-xl ${DEGRADADO} font-extrabold text-white shadow-lg shadow-orange-600/30 transition hover:bg-orange-400 active:scale-[0.98] ${
         chico ? "min-h-11 whitespace-nowrap px-5 text-[15px]" : "min-h-16 px-5 text-lg sm:px-8 sm:text-xl"
       } ${className}`}
@@ -156,6 +158,7 @@ const PREGUNTAS = [
 export default function Comprar() {
   return (
     <div className="min-h-dvh bg-[#0a1322] text-white antialiased">
+      <PixelMeta valor={PRECIO_USD} moneda="USD" />
       {/* Barra superior fija */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a1322]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
@@ -437,7 +440,7 @@ export default function Comprar() {
         </div>
         <p className="mt-8 text-center text-white/60">
           ¿Otra pregunta?{" "}
-          <a href={wa(MENSAJE_DUDA)} target="_blank" rel="noopener noreferrer" className="font-bold text-sky-300 underline underline-offset-4">
+          <a href={wa(MENSAJE_DUDA)} target="_blank" rel="noopener noreferrer" data-evento="Contact" className="font-bold text-sky-300 underline underline-offset-4">
             Escríbenos por WhatsApp
           </a>
         </p>
@@ -467,6 +470,7 @@ export default function Comprar() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Comprar por WhatsApp"
+        data-evento="Lead"
         className="fixed bottom-5 right-5 z-40 flex h-16 w-16 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-black/40 transition active:scale-95"
       >
         <IconoWhatsApp className="h-9 w-9" />
