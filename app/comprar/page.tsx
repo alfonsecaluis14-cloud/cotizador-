@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { DemoApp } from "@/components/venta/DemoApp";
+import { VideoComoFunciona } from "@/components/venta/VideoComoFunciona";
 import { PixelMeta } from "@/components/venta/PixelMeta";
 import { ProgresoScroll } from "@/components/venta/ProgresoScroll";
 import { QuizCompra } from "@/components/venta/QuizCompra";
@@ -227,9 +227,16 @@ export default function Comprar() {
           </ul>
         </div>
 
-        {/* Demo animada */}
-        <div id="como-funciona" className="relative mx-auto max-w-xl scroll-mt-24 px-4 pb-20">
-          <DemoApp />
+        {/* Video de la app por dentro, con voz */}
+        <div id="como-funciona" className="relative mx-auto max-w-xl scroll-mt-20 px-4 pb-20 text-center">
+          <h2 className="text-3xl font-black leading-tight tracking-[-0.02em] md:text-4xl">Mira cómo funciona por dentro</h2>
+          <p className="mx-auto mt-3 max-w-md text-[17px] text-white/65">Desde que la activas y pones tus precios, hasta que cobras. En minuto y medio.</p>
+          <div className="mt-8">
+            <VideoComoFunciona />
+          </div>
+          <div className="mx-auto mt-8 max-w-sm">
+            <BotonComprar texto="Quiero Obrix ya" />
+          </div>
         </div>
       </section>
 
