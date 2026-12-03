@@ -35,7 +35,7 @@ function Pantalla({ children, lema = false }: { children: React.ReactNode; lema?
   );
 }
 
-/** "US$70 · Pago único · Sin mensualidades" + lo que incluye. El precio sale de lib/config.ts. */
+/** "US$47 · Pago único · Sin mensualidades" + lo que incluye. El precio sale de lib/config.ts. */
 function Precio() {
   return (
     <div className="mb-3 rounded-xl bg-primario-claro px-4 py-3 text-center">

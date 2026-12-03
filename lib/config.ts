@@ -4,8 +4,8 @@
  *
  * También puedes cambiar el precio sin tocar código, con variables en Vercel
  * (Settings → Environment Variables) y luego Redeploy:
- *   NEXT_PUBLIC_PRECIO_USD=70
- *   NEXT_PUBLIC_PRECIO_RD=RD$4,300      (déjala vacía para no mostrar pesos)
+ *   NEXT_PUBLIC_PRECIO_USD=47
+ *   NEXT_PUBLIC_PRECIO_RD=RD$2,900      (déjala vacía para no mostrar pesos)
  */
 
 /** Nombre de la app y lema (se usan en pantallas, PDF, mensajes y metadatos). */
@@ -20,9 +20,9 @@ function numeroEnv(valor: string | undefined, porDefecto: number): number {
 }
 
 /** Precio en dólares (número). */
-export const PRECIO_USD = numeroEnv(process.env.NEXT_PUBLIC_PRECIO_USD, 70);
+export const PRECIO_USD = numeroEnv(process.env.NEXT_PUBLIC_PRECIO_USD, 47);
 
-/** "US$70" */
+/** "US$47" */
 export const PRECIO_TEXTO = `US$${PRECIO_USD.toLocaleString("en-US")}`;
 
 export const PAGO_UNICO_TEXTO = "Pago único";
@@ -30,15 +30,15 @@ export const SIN_MENSUALIDADES_TEXTO = "Sin mensualidades";
 
 /**
  * Precio en pesos, solo como texto (opcional). null = no se muestra.
- * Referencia: 70 × ~61.5 = 4,305 → RD$4,300 (tasa de inicios de diciembre de 2026).
+ * Referencia: 47 × ~61.5 = 2,890 → RD$2,900 (tasa de inicios de diciembre de 2026).
  */
 export const PRECIO_RD_TEXTO: string | null =
-  process.env.NEXT_PUBLIC_PRECIO_RD !== undefined ? process.env.NEXT_PUBLIC_PRECIO_RD.trim() || null : "RD$4,300";
+  process.env.NEXT_PUBLIC_PRECIO_RD !== undefined ? process.env.NEXT_PUBLIC_PRECIO_RD.trim() || null : "RD$2,900";
 
-/** "US$70 (RD$4,300)" o "US$70" */
+/** "US$47 (RD$2,900)" o "US$47" */
 export const PRECIO_CON_PESOS = PRECIO_RD_TEXTO ? `${PRECIO_TEXTO} (${PRECIO_RD_TEXTO})` : PRECIO_TEXTO;
 
-/** "US$70 · Pago único · Sin mensualidades" */
+/** "US$47 · Pago único · Sin mensualidades" */
 export const PRECIO_LINEA = `${PRECIO_TEXTO} · ${PAGO_UNICO_TEXTO} · ${SIN_MENSUALIDADES_TEXTO}`;
 
 /** Lo que incluye, en una línea corta. */

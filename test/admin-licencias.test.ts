@@ -15,9 +15,9 @@ beforeEach(() => {
 });
 
 describe("crear código con monto pagado", () => {
-  it("usa el precio actual (US$70) si no se manda monto", async () => {
+  it("usa el precio actual (US$47) si no se manda monto", async () => {
     const { licencia } = await crear({ nombre: "Pedro" });
-    expect(licencia.monto_pagado).toBe(70);
+    expect(licencia.monto_pagado).toBe(47);
     expect(licencia.codigo).toMatch(/^OBX-/);
     expect(licencia.max_dispositivos).toBe(1);
   });

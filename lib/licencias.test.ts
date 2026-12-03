@@ -72,10 +72,10 @@ describe("precio y monto pagado", async () => {
   const { leerMonto } = await import("./licencias");
   const cfg = await import("./config");
   it("precio en un solo lugar", () => {
-    expect(cfg.PRECIO_USD).toBe(70);
-    expect(cfg.PRECIO_TEXTO).toBe("US$70");
-    expect(cfg.PRECIO_LINEA).toBe("US$70 · Pago único · Sin mensualidades");
-    expect(cfg.MENSAJE_PEDIR_CODIGO).toBe("Hola, quiero Obrix (US$70, pago único)");
+    expect(cfg.PRECIO_USD).toBe(47);
+    expect(cfg.PRECIO_TEXTO).toBe("US$47");
+    expect(cfg.PRECIO_LINEA).toBe("US$47 · Pago único · Sin mensualidades");
+    expect(cfg.MENSAJE_PEDIR_CODIGO).toBe("Hola, quiero Obrix (US$47, pago único)");
   });
   it("monto pagado", () => {
     expect(leerMonto(undefined, 70)).toBe(70);
