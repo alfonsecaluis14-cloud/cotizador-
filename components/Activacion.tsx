@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { guardarLicencia, leerLicencia, llamarLicencia, type LicenciaLocal } from "@/lib/licenciaCliente";
-import { INCLUYE_TEXTO, LINK_HOTMART, MENSAJE_PEDIR_CODIGO, NOMBRE_APP, PRECIO_LINEA, PRECIO_TEXTO, WHATSAPP_VENTAS } from "@/lib/config";
+import { INCLUYE_TEXTO, LINK_HOTMART, NOMBRE_APP, PRECIO_LINEA, PRECIO_TEXTO, WHATSAPP_VENTAS } from "@/lib/config";
 import { Marca } from "./Marca";
 import { codigoDelLink, estadoLocal, normalizarCodigo, type Motivo } from "@/lib/licencias";
 import { linkWhatsApp } from "@/lib/whatsapp";
@@ -249,12 +249,6 @@ export function Activacion({ children }: { children: React.ReactNode }) {
         <a href="/gracias" className="mt-4 inline-block min-h-10 text-[15px] font-semibold text-primario underline underline-offset-4">
           ¿Ya compraste? Busca tu código
         </a>
-        <p className="mt-2 text-sm text-slate-500">
-          ¿Dudas?{" "}
-          <a href={linkWhatsApp(WHATSAPP_VENTAS, MENSAJE_PEDIR_CODIGO)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-            Escríbenos por WhatsApp
-          </a>
-        </p>
       </div>
     </Pantalla>
   );

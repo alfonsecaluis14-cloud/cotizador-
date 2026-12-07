@@ -96,7 +96,7 @@ El número del píxel está en `lib/config.ts` (`PIXEL_META_ID`). Para cambiarlo
 agrega `NEXT_PUBLIC_META_PIXEL_ID` en Vercel → Settings → Environment Variables y haz Redeploy.
 
 Eventos: `PageView` y `ViewContent` al abrir la página, `InitiateCheckout` al tocar un botón de compra
-(va al pago de Hotmart) y `Contact` al tocar "Escríbenos por WhatsApp". El `Purchase` lo manda Hotmart:
+(va al pago de Hotmart). El WhatsApp solo aparece como soporte dentro de la app, para quien ya compró. El `Purchase` lo manda Hotmart:
 conecta este mismo píxel en Hotmart → tu producto → Píxel de seguimiento.
 
 ## Venta automática con Hotmart

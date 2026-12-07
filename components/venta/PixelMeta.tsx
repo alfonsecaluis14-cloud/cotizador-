@@ -12,7 +12,7 @@ import { eventoPixel } from "@/lib/pixel";
  * Eventos:
  * - PageView y ViewContent al abrir la página.
  * - InitiateCheckout al tocar un botón de compra (data-evento="Comprar"), que lleva al pago de Hotmart.
- * - Contact al tocar WhatsApp para dudas (data-evento="Contact").
+ * - Contact si algún enlace lleva data-evento="Contact" (hoy no hay: el WhatsApp es solo soporte dentro de la app).
  * Purchase lo manda Hotmart: conecta este mismo píxel en Hotmart → Producto → Píxel de seguimiento.
  */
 const ID = PIXEL_META_ID;

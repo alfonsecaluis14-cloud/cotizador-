@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { NUMERACION_POR_DEFECTO, useApp } from "@/components/AppProvider";
 import { TarjetaInstalar } from "@/components/InstalarApp";
 import { Respaldo } from "@/components/Respaldo";
+import { Soporte } from "@/components/Soporte";
 import { ServiciosEditor } from "@/components/ServiciosEditor";
 import { NOMBRES_RENDIMIENTOS, RENDIMIENTOS_POR_DEFECTO, rendimientosDe } from "@/lib/materiales";
 import type { RendimientosSheetrock } from "@/lib/tipos";
@@ -167,6 +168,10 @@ export default function MiNegocio() {
 
       <Tarjeta titulo="Respaldo">
         <Respaldo />
+      </Tarjeta>
+
+      <Tarjeta titulo="Soporte">
+        <Soporte />
       </Tarjeta>
 
       {negocioListo && (

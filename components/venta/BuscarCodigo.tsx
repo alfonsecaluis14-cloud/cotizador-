@@ -125,7 +125,7 @@ export function BuscarCodigo() {
           Abrir Obrix
         </a>
         <a href={ayuda} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-[15px] font-semibold text-slate-600 underline underline-offset-4">
-          ¿Necesitas ayuda? Escríbenos por WhatsApp
+          Soporte por WhatsApp
         </a>
       </div>
     );

@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { VideoComoFunciona } from "@/components/venta/VideoComoFunciona";
-import { WhatsAppFlotante } from "@/components/venta/WhatsAppFlotante";
 import { PixelMeta } from "@/components/venta/PixelMeta";
 import { ProgresoScroll } from "@/components/venta/ProgresoScroll";
-import { INCLUYE_TEXTO, LINK_HOTMART, NOMBRE_APP, PAGO_UNICO_TEXTO, PRECIO_CON_PESOS, PRECIO_RD_TEXTO, PRECIO_TEXTO, PRECIO_USD, WHATSAPP_VENTAS } from "@/lib/config";
+import { INCLUYE_TEXTO, LINK_HOTMART, NOMBRE_APP, PAGO_UNICO_TEXTO, PRECIO_CON_PESOS, PRECIO_RD_TEXTO, PRECIO_TEXTO, PRECIO_USD } from "@/lib/config";
 import { OFICIOS } from "@/lib/oficios";
 
 /* ------------------------------------------------------------------ */
@@ -14,7 +13,6 @@ import { OFICIOS } from "@/lib/oficios";
 const PRECIO = PRECIO_TEXTO;
 const PRECIO_RD = PRECIO_RD_TEXTO;
 const PRECIO_DOBLE = PRECIO_CON_PESOS;
-const MENSAJE_DUDA = `Hola, tengo una pregunta sobre ${NOMBRE_APP}`;
 
 /**
  * Tu video de 30 segundos. null = la sección no aparece.
@@ -50,10 +48,6 @@ export const metadata: Metadata = {
 const DEGRADADO = "bg-orange-500";
 const TEXTO_DEGRADADO = "text-orange-500 underline decoration-sky-400 decoration-[6px] underline-offset-[10px]";
 
-function wa(mensaje: string) {
-  return `https://wa.me/${WHATSAPP_VENTAS}?text=${encodeURIComponent(mensaje)}`;
-}
-
 /* ---------- íconos (trazo, como los de la referencia) ---------- */
 function Ico({ d, className = "h-6 w-6" }: { d: string; className?: string }) {
   return (
@@ -74,14 +68,6 @@ const I = {
   escudo: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
   marca: "M4 4h16v16H4zM4 9h16M9 20V9",
 };
-
-function IconoWhatsApp({ className = "h-6 w-6" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
-      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z" />
-    </svg>
-  );
-}
 
 function BotonComprar({ texto = `Comprar ${NOMBRE_APP} · ${PRECIO}`, className = "", chico = false }: { texto?: string; className?: string; chico?: boolean }) {
   return (
@@ -445,12 +431,6 @@ export default function Comprar() {
             </details>
           ))}
         </div>
-        <p className="mt-8 text-center text-white/60">
-          ¿Otra pregunta?{" "}
-          <a href={wa(MENSAJE_DUDA)} target="_blank" rel="noopener noreferrer" data-evento="Contact" className="font-bold text-sky-300 underline underline-offset-4">
-            Escríbenos por WhatsApp
-          </a>
-        </p>
       </section>
 
       {/* Cierre */}
@@ -462,7 +442,7 @@ export default function Comprar() {
         <BotonComprar className="mt-8 w-full max-w-sm" />
       </section>
 
-      <footer className="px-4 pb-28 pt-6 text-center text-sm text-white/40">
+      <footer className="px-4 pb-10 pt-6 text-center text-sm text-white/40">
         <p>© {new Date().getFullYear()} Obrix · Hecho en República Dominicana</p>
         <p className="mt-2">
           <Link href="/" className="underline underline-offset-4 hover:text-white/70">
@@ -476,10 +456,6 @@ export default function Comprar() {
         </p>
       </footer>
 
-      {/* Botón flotante de WhatsApp */}
-      <WhatsAppFlotante href={wa(MENSAJE_DUDA)}>
-        <IconoWhatsApp className="h-9 w-9" />
-      </WhatsAppFlotante>
     </div>
   );
 }
