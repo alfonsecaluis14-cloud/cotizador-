@@ -1,7 +1,7 @@
-import { randomInt } from "node:crypto";
 import { PRECIO_USD } from "@/lib/config";
-import { generarCodigo, leerMonto } from "@/lib/licencias";
+import { leerMonto } from "@/lib/licencias";
 import { esAdmin, noAutorizado } from "@/lib/server/admin";
+import { crearLicencia } from "@/lib/server/licencias";
 import { explicarError, supabaseAdmin } from "@/lib/server/supabase";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +17,11 @@ export interface LicenciaAdmin {
   creada_el: string;
   /** En US$. Puede faltar si no se ha corrido el SQL nuevo. */
   monto_pagado?: number | string | null;
+  /** Columnas de Hotmart (pueden faltar si no se ha corrido el SQL nuevo). */
+  origen?: string;
+  correo?: string;
+  transaccion?: string | null;
+  vendida_el?: string | null;
   activaciones: { dispositivo_id: string; activada_el: string; ultimo_uso: string }[];
 }
 
@@ -53,21 +58,14 @@ export async function POST(req: Request) {
     notas: String(b.notas ?? "").slice(0, 500),
     monto_pagado: leerMonto(b.monto_pagado, PRECIO_USD),
   };
-  let db;
   try {
-    db = supabaseAdmin();
+    const r = await crearLicencia(fila);
+    if (r.error) {
+      console.error(r.error);
+      return Response.json({ error: explicarError(r.error) }, { status: 500 });
+    }
+    return Response.json({ licencia: { ...r.licencia, activaciones: [] } });
   } catch (e) {
     return Response.json({ error: explicarError(e) }, { status: 500 });
   }
-  // Reintenta si por casualidad el código ya existe.
-  for (let i = 0; i < 5; i++) {
-    const codigo = generarCodigo(randomInt);
-    const { data, error } = await db.from("licencias").insert({ ...fila, codigo }).select().single();
-    if (!error) return Response.json({ licencia: { ...data, activaciones: [] } });
-    if (error.code !== "23505") {
-      console.error(error);
-      return Response.json({ error: explicarError(error) }, { status: 500 });
-    }
-  }
-  return Response.json({ error: "No se pudo crear un código único, intenta de nuevo" }, { status: 500 });
 }

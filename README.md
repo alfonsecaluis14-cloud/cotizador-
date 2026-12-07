@@ -95,15 +95,32 @@ Solo se carga en la página de venta `/comprar`, nunca dentro de la app.
 El número del píxel está en `lib/config.ts` (`PIXEL_META_ID`). Para cambiarlo sin tocar el código,
 agrega `NEXT_PUBLIC_META_PIXEL_ID` en Vercel → Settings → Environment Variables y haz Redeploy.
 
-Eventos: `PageView` y `ViewContent` al abrir la página, `InitiateCheckout` al tocar un botón de compra,
-`Lead` (con el valor del precio, una vez por visita) al terminar el quiz con nombre y WhatsApp, y `Contact`
-al tocar "Escríbenos por WhatsApp". El pago se cierra por WhatsApp, así que en los anuncios optimiza por **Lead**.
+Eventos: `PageView` y `ViewContent` al abrir la página, `InitiateCheckout` al tocar un botón de compra
+(va al pago de Hotmart) y `Contact` al tocar "Escríbenos por WhatsApp". El `Purchase` lo manda Hotmart:
+conecta este mismo píxel en Hotmart → tu producto → Píxel de seguimiento.
 
-## Quiz de compra e interesados
+## Venta automática con Hotmart
 
-Al tocar "Comprar" se abre un quiz de 3 pasos (`components/venta/QuizCompra.tsx`): oficio, cómo cotiza hoy,
-nombre y WhatsApp. Al terminar se guarda en Supabase (tabla `leads`, ver `supabase/schema.sql`) y se abre
-WhatsApp con el mensaje ya escrito. Si Supabase falla, el quiz igual abre WhatsApp.
+Los botones "Comprar" llevan al link de pago de Hotmart (`LINK_HOTMART` en `lib/config.ts`,
+o `NEXT_PUBLIC_LINK_HOTMART` en Vercel). Cuando Hotmart aprueba el pago:
+
+1. Hotmart avisa a `/api/hotmart` (webhook) y se crea el código solo, con el nombre, correo y número de compra.
+   Si el aviso llega repetido no se duplica. Un reembolso, contracargo o cancelación desactiva el código.
+2. El comprador vuelve a `/gracias` y ve su código. Si cerró la página, lo busca ahí con su correo y el código de compra (HP…).
+3. En **/admin** esos códigos salen con la etiqueta "Hotmart".
+
+Configuración (una sola vez):
+
+1. Corre otra vez `supabase/schema.sql` en Supabase (agrega las columnas `origen`, `correo`, `transaccion`, `vendida_el`).
+2. Hotmart → Herramientas → Webhook (API y notificaciones) → versión 2.0.0, URL `https://obrixrd.vercel.app/api/hotmart`,
+   eventos: compra aprobada, completa, reembolsada, contracargo y cancelada.
+3. Copia el **hottok** de esa pantalla y ponlo en Vercel como `HOTMART_HOTTOK` (nunca en el código ni en un chat). Redeploy.
+4. En tu producto de Hotmart, página de agradecimiento: `https://obrixrd.vercel.app/gracias`.
+5. Opcional: `HOTMART_PRODUCTO_ID` en Vercel para aceptar solo ese producto.
+
+## Interesados (leads)
+
+El quiz de compra se quitó al pasar a Hotmart. Los interesados que ya llenaron el quiz siguen en /admin:
 
 - En **/admin → Interesados** ves a todos, aunque no te hayan escrito, con botón "Escribirle" y "Crear su código".
 - Límite: 8 formularios por hora por conexión, y el mismo WhatsApp en 30 días actualiza la fila en vez de repetirla.

@@ -53,5 +53,11 @@ export const MENSAJE_PEDIR_CODIGO = `Hola, quiero ${NOMBRE_APP} (${PRECIO_TEXTO}
 /** Mensaje del botón comprar de la página de venta. */
 export const MENSAJE_COMPRA = MENSAJE_PEDIR_CODIGO;
 
+/**
+ * Link de pago de Hotmart (tarjeta). Los botones "Comprar" llevan aquí.
+ * Se puede cambiar con NEXT_PUBLIC_LINK_HOTMART en Vercel.
+ */
+export const LINK_HOTMART = (process.env.NEXT_PUBLIC_LINK_HOTMART || "https://pay.hotmart.com/Q108829703C").trim();
+
 /** Píxel de Meta de la página de venta (/comprar). Se puede cambiar con NEXT_PUBLIC_META_PIXEL_ID en Vercel. */
 export const PIXEL_META_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID || "1869330181088622").trim();

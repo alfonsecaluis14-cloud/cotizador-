@@ -10,8 +10,8 @@ import { BottomNav } from "./BottomNav";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const ruta = usePathname();
-  // El panel de administrador y la página de venta no llevan código de acceso ni menú de la app.
-  if (ruta.startsWith("/admin") || ruta.startsWith("/comprar")) return <>{children}</>;
+  // El panel de administrador, la página de venta y la de gracias no llevan código de acceso ni menú de la app.
+  if (ruta.startsWith("/admin") || ruta.startsWith("/comprar") || ruta.startsWith("/gracias")) return <>{children}</>;
   return (
     <Activacion>
       <AppInterna>{children}</AppInterna>

@@ -15,6 +15,13 @@ create table if not exists public.licencias (
 -- Cuánto pagó cada cliente (en US$), para el total vendido en /admin.
 alter table public.licencias add column if not exists monto_pagado numeric(10,2) not null default 0;
 
+-- Ventas automáticas por Hotmart: de dónde salió el código y con qué compra.
+alter table public.licencias add column if not exists origen      text not null default 'manual'; -- 'manual' o 'hotmart'
+alter table public.licencias add column if not exists correo      text not null default '';       -- correo del comprador
+alter table public.licencias add column if not exists transaccion text;                           -- código de compra de Hotmart (HP...)
+alter table public.licencias add column if not exists vendida_el  timestamptz;
+create unique index if not exists licencias_transaccion_idx on public.licencias (transaccion) where transaccion is not null;
+
 create table if not exists public.activaciones (
   id             bigint generated always as identity primary key,
   codigo         text not null references public.licencias (codigo) on delete cascade on update cascade,

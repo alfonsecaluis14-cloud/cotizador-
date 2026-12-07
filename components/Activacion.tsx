@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { guardarLicencia, leerLicencia, llamarLicencia, type LicenciaLocal } from "@/lib/licenciaCliente";
-import { INCLUYE_TEXTO, MENSAJE_PEDIR_CODIGO, NOMBRE_APP, PRECIO_LINEA, PRECIO_TEXTO, WHATSAPP_VENTAS } from "@/lib/config";
+import { INCLUYE_TEXTO, LINK_HOTMART, MENSAJE_PEDIR_CODIGO, NOMBRE_APP, PRECIO_LINEA, PRECIO_TEXTO, WHATSAPP_VENTAS } from "@/lib/config";
 import { Marca } from "./Marca";
 import { codigoDelLink, estadoLocal, normalizarCodigo, type Motivo } from "@/lib/licencias";
 import { linkWhatsApp } from "@/lib/whatsapp";
@@ -209,7 +209,7 @@ export function Activacion({ children }: { children: React.ReactNode }) {
   return (
     <Pantalla lema>
       <h1 className="text-center text-2xl font-extrabold">Activa tu cuenta</h1>
-      <p className="mt-2 text-center text-[16px] text-slate-600">Escribe el código que te mandamos por WhatsApp.</p>
+      <p className="mt-2 text-center text-[16px] text-slate-600">Escribe tu código de acceso.</p>
       {estado.aviso && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-center text-[15px] text-amber-900">{estado.aviso}</p>}
       <form onSubmit={activar} className="mt-6">
         <label htmlFor="codigo" className="mb-1 block text-[15px] font-semibold text-slate-700">
@@ -238,7 +238,23 @@ export function Activacion({ children }: { children: React.ReactNode }) {
       <div className="mt-8 border-t border-slate-200 pt-6 text-center">
         <p className="mb-3 text-[15px] text-slate-600">¿No tienes código?</p>
         <Precio />
-        <BotonWhatsApp mensaje={MENSAJE_PEDIR_CODIGO} texto="Pedir mi código" />
+        <a
+          href={LINK_HOTMART}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-primario px-4 text-base font-bold text-white active:opacity-90"
+        >
+          Comprar con tarjeta
+        </a>
+        <a href="/gracias" className="mt-4 inline-block min-h-10 text-[15px] font-semibold text-primario underline underline-offset-4">
+          ¿Ya compraste? Busca tu código
+        </a>
+        <p className="mt-2 text-sm text-slate-500">
+          ¿Dudas?{" "}
+          <a href={linkWhatsApp(WHATSAPP_VENTAS, MENSAJE_PEDIR_CODIGO)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+            Escríbenos por WhatsApp
+          </a>
+        </p>
       </div>
     </Pantalla>
   );

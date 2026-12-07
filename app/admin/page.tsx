@@ -201,7 +201,10 @@ function FilaLicencia({ l, onCambio, onLiberar }: { l: LicenciaAdmin; onCambio: 
             <p className="truncate text-lg font-bold">{l.nombre}</p>
             <p className="font-mono text-[15px] tracking-wider text-slate-600">{l.codigo}</p>
           </div>
-          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${estado[1]}`}>{estado[0]}</span>
+          <span className="flex shrink-0 flex-col items-end gap-1">
+            <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${estado[1]}`}>{estado[0]}</span>
+            {l.origen === "hotmart" && <span className="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-800">Hotmart</span>}
+          </span>
         </div>
         <p className="mt-1 text-sm text-slate-500">
           {usados}/{l.max_dispositivos} celulares · {ultimo ? `usado ${hace(ultimo)}` : "sin usar"}
@@ -265,6 +268,8 @@ function FilaLicencia({ l, onCambio, onLiberar }: { l: LicenciaAdmin; onCambio: 
           </div>
 
           {l.telefono && <p className="mb-2 text-sm text-slate-500">WhatsApp: {l.telefono}</p>}
+          {l.correo && <p className="mb-2 break-all text-sm text-slate-500">Correo: {l.correo}</p>}
+          {l.transaccion && <p className="mb-2 text-sm text-slate-500">Compra Hotmart: <span className="font-mono">{l.transaccion}</span></p>}
           {l.notas && <p className="mb-2 text-sm italic text-slate-500">{l.notas}</p>}
           <p className="mb-2 text-sm text-slate-500">Creado {formatoFecha(l.creada_el)}</p>
           <AccionesMensaje l={l} />

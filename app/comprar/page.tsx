@@ -5,8 +5,7 @@ import { VideoComoFunciona } from "@/components/venta/VideoComoFunciona";
 import { WhatsAppFlotante } from "@/components/venta/WhatsAppFlotante";
 import { PixelMeta } from "@/components/venta/PixelMeta";
 import { ProgresoScroll } from "@/components/venta/ProgresoScroll";
-import { QuizCompra } from "@/components/venta/QuizCompra";
-import { INCLUYE_TEXTO, MENSAJE_COMPRA, NOMBRE_APP, PAGO_UNICO_TEXTO, PRECIO_CON_PESOS, PRECIO_RD_TEXTO, PRECIO_TEXTO, PRECIO_USD, WHATSAPP_VENTAS } from "@/lib/config";
+import { INCLUYE_TEXTO, LINK_HOTMART, NOMBRE_APP, PAGO_UNICO_TEXTO, PRECIO_CON_PESOS, PRECIO_RD_TEXTO, PRECIO_TEXTO, PRECIO_USD, WHATSAPP_VENTAS } from "@/lib/config";
 import { OFICIOS } from "@/lib/oficios";
 
 /* ------------------------------------------------------------------ */
@@ -25,7 +24,7 @@ const MENSAJE_DUDA = `Hola, tengo una pregunta sobre ${NOMBRE_APP}`;
 const VIDEO: { tipo: "youtube" | "mp4"; url: string } | null = null;
 
 /** Formas de pago que aceptas. Vacío = no se muestran. Ej.: ["Transferencia", "PayPal"] */
-const FORMAS_PAGO: string[] = [];
+const FORMAS_PAGO: string[] = ["Tarjeta de crédito o débito"];
 
 /** Aviso de arriba (ej. una oferta o algo que viene). null = no se muestra. */
 const AVISO: { etiqueta: string; texto: string } | null = null;
@@ -87,9 +86,7 @@ function IconoWhatsApp({ className = "h-6 w-6" }: { className?: string }) {
 function BotonComprar({ texto = `Comprar ${NOMBRE_APP} · ${PRECIO}`, className = "", chico = false }: { texto?: string; className?: string; chico?: boolean }) {
   return (
     <a
-      href={wa(MENSAJE_COMPRA)}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={LINK_HOTMART}
       data-evento="Comprar"
       className={`inline-flex items-center justify-center rounded-xl ${DEGRADADO} font-extrabold text-white shadow-lg shadow-orange-600/30 transition hover:bg-orange-400 active:scale-[0.98] ${
         chico ? "min-h-11 whitespace-nowrap px-5 text-[15px]" : "min-h-16 px-5 text-lg sm:px-8 sm:text-xl"
@@ -139,9 +136,9 @@ const FUNCIONES = [
 ];
 
 const PASOS_COMPRA = [
-  { t: "Escríbenos", d: "Toca “Comprar”. El mensaje de WhatsApp ya va escrito." },
-  { t: "Paga", d: `${PRECIO_DOBLE} una sola vez. Te pasamos los datos de pago.` },
-  { t: "Recibe tu código", d: "Te llega el link y tu código personal por WhatsApp." },
+  { t: "Toca “Comprar”", d: "Te lleva a la página de pago segura de Hotmart." },
+  { t: "Paga con tarjeta", d: `${PRECIO_DOBLE} una sola vez, con tarjeta de crédito o débito.` },
+  { t: "Recibe tu código", d: "Al aprobarse el pago, tu código personal aparece en pantalla al instante." },
   { t: "Cotiza", d: "Pones el código, tu logo y tus precios. Listo." },
 ];
 
@@ -154,14 +151,14 @@ const PREGUNTAS = [
   { p: "¿Calcula los materiales?", r: "Sí, como herramienta aparte: para Sheetrock te saca planchas, parales, canales, cinta, masilla y tornillos (con tus rendimientos), y te los manda en una lista para la ferretería. No sale en el PDF del cliente a menos que tú quieras." },
   { p: "¿Las facturas tienen valor fiscal?", r: "La app no es facturación electrónica (e-CF). Si tienes comprobantes autorizados puedes escribir tu NCF en la factura; si no, el PDF dice “Documento sin valor fiscal”. Verifica con tu contador si debes usar factura electrónica." },
   { p: "¿Puedo pasarle mi código a otra persona?", r: "No. Cada código es personal y se queda en tu celular. Si cambias de teléfono, nos escribes y te lo pasamos al nuevo." },
-  { p: "¿Cuánto tardo en recibir mi código?", r: "En cuanto confirmamos tu pago te lo mandamos por WhatsApp." },
+  { p: "¿Cómo pago?", r: "Con tarjeta de crédito o débito, en la página de pago segura de Hotmart. No tienes que mandar comprobantes ni esperar a nadie." },
+  { p: "¿Cuánto tardo en recibir mi código?", r: "Nada: al aprobarse el pago te aparece en pantalla. Si cerraste la página, búscalo en obrixrd.vercel.app/gracias con tu correo y el código de compra que te manda Hotmart." },
 ];
 
 export default function Comprar() {
   return (
     <div className="min-h-dvh bg-[#0a1322] text-white antialiased">
       <PixelMeta valor={PRECIO_USD} moneda="USD" />
-      <QuizCompra valor={PRECIO_USD} moneda="USD" />
       {/* Barra superior fija */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a1322]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
@@ -472,10 +469,15 @@ export default function Comprar() {
             ¿Ya tienes tu código? Abre Obrix
           </Link>
         </p>
+        <p className="mt-2">
+          <Link href="/gracias" className="underline underline-offset-4 hover:text-white/70">
+            ¿Ya compraste? Busca tu código
+          </Link>
+        </p>
       </footer>
 
       {/* Botón flotante de WhatsApp */}
-      <WhatsAppFlotante href={wa(MENSAJE_COMPRA)}>
+      <WhatsAppFlotante href={wa(MENSAJE_DUDA)}>
         <IconoWhatsApp className="h-9 w-9" />
       </WhatsAppFlotante>
     </div>

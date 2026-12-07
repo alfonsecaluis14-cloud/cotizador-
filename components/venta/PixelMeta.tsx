@@ -11,9 +11,9 @@ import { eventoPixel } from "@/lib/pixel";
  *
  * Eventos:
  * - PageView y ViewContent al abrir la página.
- * - InitiateCheckout al tocar un botón de compra, y Lead al terminar el quiz (los dos en QuizCompra).
- * - Contact al tocar "tengo una pregunta" (data-evento="Contact").
- * La compra se cierra por WhatsApp, así que Meta no puede ver el pago: Lead (quiz con nombre y WhatsApp) es la conversión a optimizar.
+ * - InitiateCheckout al tocar un botón de compra (data-evento="Comprar"), que lleva al pago de Hotmart.
+ * - Contact al tocar WhatsApp para dudas (data-evento="Contact").
+ * Purchase lo manda Hotmart: conecta este mismo píxel en Hotmart → Producto → Píxel de seguimiento.
  */
 const ID = PIXEL_META_ID;
 const ID_VALIDO = /^\d{6,20}$/.test(ID);
@@ -23,11 +23,13 @@ export function PixelMeta({ valor, moneda }: { valor: number; moneda: string }) 
     if (!ID_VALIDO) return;
     const alTocar = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest?.("[data-evento]");
-      if (el?.getAttribute("data-evento") === "Contact") eventoPixel("Contact");
+      const evento = el?.getAttribute("data-evento");
+      if (evento === "Contact") eventoPixel("Contact");
+      else if (evento === "Comprar") eventoPixel("InitiateCheckout", { value: valor, currency: moneda, content_name: "Obrix" });
     };
     document.addEventListener("click", alTocar, { capture: true });
     return () => document.removeEventListener("click", alTocar, { capture: true });
-  }, []);
+  }, [valor, moneda]);
 
   if (!ID_VALIDO) return null;
   return (
