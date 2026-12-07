@@ -118,6 +118,19 @@ Configuración (una sola vez):
 4. En tu producto de Hotmart, página de agradecimiento: `https://obrixrd.vercel.app/gracias`.
 5. Opcional: `HOTMART_PRODUCTO_ID` en Vercel para aceptar solo ese producto.
 
+### Correo con el código (Gmail)
+
+Al crearse el código por Hotmart, Obrix le manda un correo al comprador con su código, el botón "Abrir Obrix",
+los pasos para instalar y el enlace a soporte. Se envía una sola vez por compra. Si el correo falla, la compra
+queda bien igual y el código sigue en `/gracias`.
+
+1. Crea un Gmail para Obrix y activa la **verificación en 2 pasos**.
+2. Ve a myaccount.google.com → Seguridad → **Contraseñas de aplicaciones** y crea una llamada "Obrix".
+3. En Vercel agrega `GMAIL_USUARIO` (el Gmail) y `GMAIL_CLAVE_APP` (las 16 letras) y haz Redeploy.
+   Nunca las pegues en el código ni en un chat.
+
+Sin esas dos variables no se envía nada (la venta sigue funcionando).
+
 ## Interesados (leads)
 
 El quiz de compra se quitó al pasar a Hotmart. Los interesados que ya llenaron el quiz siguen en /admin:

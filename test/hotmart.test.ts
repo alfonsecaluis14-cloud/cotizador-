@@ -8,6 +8,9 @@ vi.mock("@/lib/server/supabase", () => ({
   ipDe: (req: Request) => req.headers.get("x-forwarded-for") ?? "ip",
 }));
 
+const enviarCorreo = vi.fn(async (_d: { correo: string; nombre: string; codigo: string }) => "enviado");
+vi.mock("@/lib/server/correo", () => ({ enviarCodigoPorCorreo: (d: { correo: string; nombre: string; codigo: string }) => enviarCorreo(d) }));
+
 process.env.HOTMART_HOTTOK = "token-de-prueba";
 const { POST: webhook } = await import("@/app/api/hotmart/route");
 const { POST: gracias } = await import("@/app/api/gracias/route");
@@ -34,6 +37,27 @@ const buscar = (correo: string, transaccion: string, ip = "1.1.1.1") =>
 beforeEach(() => {
   db = crearFakeDb();
   delete process.env.HOTMART_PRODUCTO_ID;
+  enviarCorreo.mockReset();
+  enviarCorreo.mockResolvedValue("enviado");
+});
+
+describe("correo con el código", () => {
+  it("se envía una sola vez al crear la licencia, con su código", async () => {
+    const j = await (await enviar(evento("PURCHASE_APPROVED"))).json();
+    await enviar(evento("PURCHASE_APPROVED"));
+    await enviar(evento("PURCHASE_COMPLETE"));
+    expect(enviarCorreo).toHaveBeenCalledTimes(1);
+    expect(enviarCorreo.mock.calls[0][0]).toEqual({ correo: "pedro@correo.com", nombre: "Pedro Martínez", codigo: j.codigo });
+    expect(j.correo).toBe("enviado");
+  });
+
+  it("si el correo falla, la compra queda bien y Hotmart recibe 200", async () => {
+    enviarCorreo.mockRejectedValue(new Error("Gmail no responde"));
+    const r = await enviar(evento("PURCHASE_APPROVED"));
+    expect(r.status).toBe(200);
+    expect((await r.json()).correo).toBe("fallo");
+    expect(db.tablas.licencias).toHaveLength(1);
+  });
 });
 
 describe("webhook de Hotmart", () => {

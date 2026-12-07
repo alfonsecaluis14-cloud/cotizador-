@@ -104,7 +104,7 @@ export function BuscarCodigo() {
         <button type="button" onClick={copiar} className="mt-3 min-h-12 w-full rounded-xl bg-slate-900 px-4 text-base font-bold text-white active:bg-slate-700">
           {copiado ? "¡Copiado!" : "Copiar código"}
         </button>
-        <p className="mt-2 text-sm text-slate-500">Guárdalo: también te sirve si cambias de celular.</p>
+        <p className="mt-2 text-sm text-slate-500">También te lo enviamos a tu correo. Guárdalo: te sirve si cambias de celular.</p>
 
         <div className="mt-6 rounded-xl bg-slate-50 p-4 text-left text-[15px] text-slate-700">
           <p className="mb-2 font-bold text-slate-900">Cómo empezar</p>

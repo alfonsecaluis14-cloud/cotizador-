@@ -1,6 +1,7 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { PRECIO_USD } from "@/lib/config";
+import { enviarCodigoPorCorreo, type EstadoCorreo } from "./correo";
 import { crearLicencia } from "./licencias";
 import { supabaseAdmin } from "./supabase";
 
@@ -55,7 +56,8 @@ export function leerCompra(json: unknown): Compra {
 }
 
 export type Resultado =
-  | { estado: "creada" | "ya_existia"; codigo: string }
+  | { estado: "creada"; codigo: string; correo: EstadoCorreo }
+  | { estado: "ya_existia"; codigo: string }
   | { estado: "desactivada"; cantidad: number }
   | { estado: "ignorado"; motivo: string };
 
@@ -86,7 +88,17 @@ export async function procesarEvento(c: Compra): Promise<Resultado> {
       transaccion: c.transaccion,
       vendida_el: new Date().toISOString(),
     });
-    if (r.licencia) return { estado: "creada", codigo: String(r.licencia.codigo) };
+    if (r.licencia) {
+      const codigo = String(r.licencia.codigo);
+      // El código ya existe: si el correo falla, igual se responde bien (sigue en /gracias).
+      let correo: EstadoCorreo = "fallo";
+      try {
+        correo = await enviarCodigoPorCorreo({ correo: c.correo, nombre: c.nombre, codigo });
+      } catch (e) {
+        console.error("Correo del código:", e instanceof Error ? e.message : e);
+      }
+      return { estado: "creada", codigo, correo };
+    }
     // Hotmart mandó dos avisos a la vez y el otro ya la creó.
     const otra = await buscarPorTransaccion(c.transaccion);
     if (otra) return { estado: "ya_existia", codigo: otra.codigo };
