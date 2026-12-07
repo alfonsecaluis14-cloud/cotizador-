@@ -53,7 +53,7 @@ export function BuscarCodigo() {
         }
         setError(
           r.status === 404
-            ? "No encontramos esa compra. Revisa que el correo sea el mismo que usaste en Hotmart y el código de compra (empieza con HP). Si acabas de pagar, espera un minuto y prueba otra vez."
+            ? "No encontramos esa compra. Revisa que el correo sea el mismo que usaste al pagar y el código de compra (empieza con HP). Si acabas de pagar, espera un minuto y prueba otra vez."
             : j.error || "No se pudo buscar. Prueba otra vez.",
         );
         return;
@@ -89,7 +89,7 @@ export function BuscarCodigo() {
 
   const ayuda = linkWhatsApp(
     WHATSAPP_VENTAS,
-    `Hola, compré Obrix en Hotmart y no me aparece el código.${transaccion ? ` Código de compra: ${transaccion}.` : ""}`,
+    `Hola, compré Obrix y no me aparece el código.${transaccion ? ` Código de compra: ${transaccion}.` : ""}`,
   );
 
   if (encontrado) {
@@ -140,7 +140,7 @@ export function BuscarCodigo() {
       className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200"
     >
       <h1 className="text-center text-2xl font-black">¡Gracias por comprar Obrix!</h1>
-      <p className="mt-2 text-center text-[15px] text-slate-600">Escribe el correo que usaste en Hotmart y tu código de compra para ver tu código de acceso.</p>
+      <p className="mt-2 text-center text-[15px] text-slate-600">Escribe el correo que usaste en tu compra y tu código de compra para ver tu código de acceso.</p>
 
       <label htmlFor="correo" className="mt-6 block text-[15px] font-semibold text-slate-700">
         Correo de la compra
@@ -157,7 +157,7 @@ export function BuscarCodigo() {
       />
 
       <label htmlFor="transaccion" className="mt-4 block text-[15px] font-semibold text-slate-700">
-        Código de compra de Hotmart
+        Código de compra
       </label>
       <input
         id="transaccion"
@@ -170,7 +170,7 @@ export function BuscarCodigo() {
         onChange={(e) => setTransaccion(e.target.value)}
         className="mt-1 block h-12 w-full rounded-xl border border-slate-300 px-3 font-mono text-base uppercase tracking-wider focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30"
       />
-      <p className="mt-1 text-sm text-slate-500">Está en el correo de confirmación que te manda Hotmart (empieza con HP).</p>
+      <p className="mt-1 text-sm text-slate-500">Está en el correo de confirmación de tu compra (empieza con HP).</p>
 
       {error && (
         <p role="alert" className="mt-3 text-[15px] text-red-600">
