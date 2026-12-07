@@ -4,15 +4,15 @@ import Link from "next/link";
 import { VideoComoFunciona } from "@/components/venta/VideoComoFunciona";
 import { PixelMeta } from "@/components/venta/PixelMeta";
 import { ProgresoScroll } from "@/components/venta/ProgresoScroll";
-import { INCLUYE_TEXTO, LINK_HOTMART, NOMBRE_APP, PAGO_UNICO_TEXTO, PRECIO_CON_PESOS, PRECIO_RD_TEXTO, PRECIO_TEXTO, PRECIO_USD } from "@/lib/config";
+import { INCLUYE_TEXTO, LINK_HOTMART, NOMBRE_APP, PAGO_UNICO_TEXTO, PRECIO_TEXTO, PRECIO_USD } from "@/lib/config";
 import { OFICIOS } from "@/lib/oficios";
 
 /* ------------------------------------------------------------------ */
 /*  El PRECIO se cambia en lib/config.ts (un solo lugar para toda la app) */
 /* ------------------------------------------------------------------ */
 const PRECIO = PRECIO_TEXTO;
-const PRECIO_RD = PRECIO_RD_TEXTO;
-const PRECIO_DOBLE = PRECIO_CON_PESOS;
+/** Solo en dólares: el comprador ve el monto en pesos en el checkout de Hotmart. */
+const PRECIO_DOBLE = PRECIO;
 
 /**
  * Tu video de 30 segundos. null = la sección no aparece.
@@ -398,7 +398,6 @@ export default function Comprar() {
             <div className="rounded-[calc(1.25rem-2px)] bg-[#0f1b2e] p-7 text-center">
               <p className="text-sm font-black uppercase tracking-[0.2em] text-sky-300">Acceso de por vida</p>
               <p className="mt-4 text-7xl font-black tracking-tight">{PRECIO}</p>
-              {PRECIO_RD && <p className="mt-1 text-2xl font-extrabold text-orange-400">≈ {PRECIO_RD}</p>}
               <p className="mt-2 font-semibold text-white/60">{PAGO_UNICO_TEXTO}. Sin mensualidades.</p>
               <p className="mt-1 text-sm text-white/50">{INCLUYE_TEXTO}</p>
               <p className="mt-5 rounded-xl bg-orange-500/10 px-4 py-3 text-[16px] font-semibold leading-snug text-orange-200 ring-1 ring-orange-400/30">
