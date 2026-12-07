@@ -24,6 +24,9 @@ const VIDEO: { tipo: "youtube" | "mp4"; url: string } | null = null;
 /** Formas de pago que aceptas. Vacío = no se muestran. Ej.: ["Transferencia", "PayPal"] */
 const FORMAS_PAGO: string[] = ["Tarjeta de crédito o débito"];
 
+/** Días de garantía de Hotmart (Fijación de precios → Plazo para solicitar el reembolso). */
+const GARANTIA_DIAS = 7;
+
 /** Aviso de arriba (ej. una oferta o algo que viene). null = no se muestra. */
 const AVISO: { etiqueta: string; texto: string } | null = null;
 
@@ -66,6 +69,8 @@ const I = {
   dinero: "M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
   historial: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3",
   escudo: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
+  candado: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",
+  check: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
   marca: "M4 4h16v16H4zM4 9h16M9 20V9",
 };
 
@@ -80,6 +85,22 @@ function BotonComprar({ texto = `Comprar ${NOMBRE_APP} · ${PRECIO}`, className 
     >
       {texto}
     </a>
+  );
+}
+
+/** Línea corta bajo los botones de compra: quita el miedo a pagar. */
+function Confianza({ className = "" }: { className?: string }) {
+  return (
+    <p className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[14px] text-white/60 ${className}`}>
+      <span className="inline-flex items-center gap-1.5">
+        <Ico d={I.candado} className="h-4 w-4 text-green-400" />
+        Pago seguro con tarjeta
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <Ico d={I.escudo} className="h-4 w-4 text-green-400" />
+        Garantía de {GARANTIA_DIAS} días
+      </span>
+    </p>
   );
 }
 
@@ -130,6 +151,7 @@ const PASOS_COMPRA = [
 
 const PREGUNTAS = [
   { p: "¿Es un pago mensual?", r: `No. Pagas ${PRECIO_DOBLE} una sola vez y lo usas para siempre.` },
+  { p: "¿Y si no me sirve?", r: `Tienes ${GARANTIA_DIAS} días de garantía. Pides el reembolso desde el correo de confirmación de tu compra y te devolvemos todo tu dinero.` },
   { p: "¿Tengo que descargar algo?", r: "No hace falta tienda de apps. Abres un link y la instalas en tu pantalla de inicio con un toque. Funciona en Android y en iPhone." },
   { p: "¿Necesito internet en la obra?", r: "No. Una vez instalada, abre y cotiza sin internet. Solo necesitas señal para mandar el PDF por WhatsApp." },
   { p: "¿Para qué oficios sirve?", r: "Sheetrock, pintura, cerámica y porcelanato, plafones, electricidad, plomería, albañilería, impermeabilización, ebanistería, aluminio y herrería. Y puedes crear tus propios trabajos para cualquier otro oficio." },
@@ -183,18 +205,18 @@ export default function Comprar() {
           </p>
           <div className="mx-auto mt-9 flex max-w-sm flex-col gap-3">
             <BotonComprar />
+            <Confianza className="-mt-0.5 mb-1" />
             <a href="#como-funciona" className="inline-flex min-h-14 items-center justify-center rounded-xl border border-sky-400/30 bg-sky-400/5 px-8 text-lg font-extrabold transition hover:bg-white/10">
               Ver cómo funciona
             </a>
           </div>
 
-          <a
-            href="#oficios"
-            className="mx-auto mt-8 flex max-w-xl items-center gap-4 rounded-2xl border border-sky-400/40 bg-sky-400/10 px-5 py-4 text-left transition hover:bg-sky-400/15"
-          >
-            <span className="shrink-0 rounded-md bg-sky-400 px-3 py-1 text-xs font-black uppercase tracking-widest text-slate-950">Nuevo</span>
-            <span className="text-[16px] font-bold leading-snug">Ahora para todos los oficios, con facturas y recibos de pago →</span>
-          </a>
+          <div className="mx-auto mt-8 flex max-w-xl items-center gap-4 rounded-2xl border border-green-400/40 bg-green-400/10 px-5 py-4 text-left">
+            <Ico d={I.check} className="h-10 w-10 shrink-0 text-green-400" />
+            <span className="text-[16px] leading-snug text-white/80">
+              <b className="text-white">Garantía de {GARANTIA_DIAS} días.</b> Pruébala con tus trabajos. Si no te sirve, pides el reembolso y te devolvemos todo tu dinero.
+            </span>
+          </div>
 
           <ul className="mx-auto mt-9 inline-flex flex-col gap-3.5 text-left text-[17px] text-white/70">
             {[
@@ -220,6 +242,7 @@ export default function Comprar() {
           </div>
           <div className="mx-auto mt-8 max-w-sm">
             <BotonComprar texto="Quiero Obrix ya" />
+            <Confianza className="mt-3" />
           </div>
         </div>
       </section>
@@ -378,6 +401,9 @@ export default function Comprar() {
               {PRECIO_RD && <p className="mt-1 text-2xl font-extrabold text-orange-400">≈ {PRECIO_RD}</p>}
               <p className="mt-2 font-semibold text-white/60">{PAGO_UNICO_TEXTO}. Sin mensualidades.</p>
               <p className="mt-1 text-sm text-white/50">{INCLUYE_TEXTO}</p>
+              <p className="mt-5 rounded-xl bg-orange-500/10 px-4 py-3 text-[16px] font-semibold leading-snug text-orange-200 ring-1 ring-orange-400/30">
+                Un solo trabajo que cierres por verte más profesional ya pagó Obrix.
+              </p>
               <ul className="mt-7 space-y-3 text-left text-[17px] text-white/80">
                 {[
                   "Cotizaciones ilimitadas",
@@ -396,7 +422,13 @@ export default function Comprar() {
                 ))}
               </ul>
               <BotonComprar texto={`Comprar · ${PRECIO}`} className="mt-8 w-full" />
-              {FORMAS_PAGO.length > 0 && <p className="mt-4 text-sm text-white/50">Aceptamos: {FORMAS_PAGO.join(" · ")}</p>}
+              <div className="mt-6 flex items-start gap-3 rounded-xl border border-green-400/30 bg-green-400/5 p-4 text-left">
+                <Ico d={I.check} className="mt-0.5 h-8 w-8 shrink-0 text-green-400" />
+                <p className="text-[15px] leading-snug text-white/75">
+                  <b className="text-white">Garantía de {GARANTIA_DIAS} días.</b> Si Obrix no te sirve, pides el reembolso desde el correo de tu compra y te devolvemos el 100%. Sin preguntas.
+                </p>
+              </div>
+              {FORMAS_PAGO.length > 0 && <p className="mt-4 text-sm text-white/50">Pago seguro · Aceptamos: {FORMAS_PAGO.join(" · ")}</p>}
             </div>
           </div>
         </div>
@@ -440,6 +472,7 @@ export default function Comprar() {
         </h2>
         <p className="mt-4 text-lg text-white/60">{PRECIO_DOBLE} una sola vez. Lo usas para siempre.</p>
         <BotonComprar className="mt-8 w-full max-w-sm" />
+        <Confianza className="mt-4" />
       </section>
 
       <footer className="px-4 pb-10 pt-6 text-center text-sm text-white/40">

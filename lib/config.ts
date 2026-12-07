@@ -5,7 +5,7 @@
  * También puedes cambiar el precio sin tocar código, con variables en Vercel
  * (Settings → Environment Variables) y luego Redeploy:
  *   NEXT_PUBLIC_PRECIO_USD=47
- *   NEXT_PUBLIC_PRECIO_RD=RD$2,900      (déjala vacía para no mostrar pesos)
+ *   NEXT_PUBLIC_PRECIO_RD=RD$3,044      (déjala vacía para no mostrar pesos)
  */
 
 /** Nombre de la app y lema (se usan en pantallas, PDF, mensajes y metadatos). */
@@ -30,12 +30,12 @@ export const SIN_MENSUALIDADES_TEXTO = "Sin mensualidades";
 
 /**
  * Precio en pesos, solo como texto (opcional). null = no se muestra.
- * Referencia: 47 × ~61.5 = 2,890 → RD$2,900 (tasa de inicios de diciembre de 2026).
+ * Es lo que cobra Hotmart en pesos por US$47 (su tasa, diciembre de 2026). Si Hotmart cambia el monto, cámbialo aquí.
  */
 export const PRECIO_RD_TEXTO: string | null =
-  process.env.NEXT_PUBLIC_PRECIO_RD !== undefined ? process.env.NEXT_PUBLIC_PRECIO_RD.trim() || null : "RD$2,900";
+  process.env.NEXT_PUBLIC_PRECIO_RD !== undefined ? process.env.NEXT_PUBLIC_PRECIO_RD.trim() || null : "RD$3,044";
 
-/** "US$47 (RD$2,900)" o "US$47" */
+/** "US$47 (RD$3,044)" o "US$47" */
 export const PRECIO_CON_PESOS = PRECIO_RD_TEXTO ? `${PRECIO_TEXTO} (${PRECIO_RD_TEXTO})` : PRECIO_TEXTO;
 
 /** "US$47 · Pago único · Sin mensualidades" */
