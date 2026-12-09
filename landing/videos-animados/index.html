@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Creativos Animados en Minutos</title>
+<meta name="claude:search" content="Página de ventas en español para una herramienta que crea videos animados de producto para anuncios de Meta. Presenta el problema de la fatiga creativa, cómo funciona en 3 pasos, galería de ejemplos verticales, comparación de costos, precio, garantía y preguntas frecuentes. Fondo oscuro con botones de compra coral, como una landing de producto digital para tiendas online.">
+<meta name="description" content="Crea videos animados para tus anuncios de Meta en minutos, sin editor y sin grabar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: directo, cercano, dominicano; frases cortas, sin promesas de ventas.
+   IDEA: la página se comporta como la pantalla del Ads Manager + el feed vertical donde viven los anuncios.
+   PICTURE: un celular 9:16 que "arma" un anuncio animado en vivo (producto, hook, precio, botón).
+   COLOUR and TYPE: casi negro #101114, superficie #1b1d23, coral #ff5a36 para comprar, menta #3ee0c3 de apoyo; Archivo 900 + Inter.
+   LAYOUT: bandas a todo lo ancho, tarjetas, una columna en móvil, barra de compra fija abajo. */
+:root{color-scheme:dark;--bg:#101114;--sf:#1b1d23;--sf2:#24272f;--ln:#2f333d;--ink:#f4f2ee;--mut:#a9adb8;--ac:#ff5a36;--ac2:#ff7a5c;--mt:#3ee0c3;--pd:#ffcf3f}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,6.4vw,58px);font-weight:900;letter-spacing:-.02em}
+h2{font-size:clamp(28px,4.4vw,44px);font-weight:900;letter-spacing:-.015em}
+h3{font-size:20px;font-weight:800}
+p{margin:0 0 1em}a{color:inherit}
+.band{padding:clamp(48px,7vw,96px) max(5vw,18px)}
+.in{max-width:1140px;margin:0 auto}.nar{max-width:720px}
+.alt{background:var(--sf)}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--mut);max-width:62ch}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.top{background:var(--ac);color:#1a0a05;text-align:center;font-weight:700;font-size:14px;padding:9px 16px}
+/* botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:14px 28px;border-radius:14px;background:var(--ac);color:#1a0a05;font:800 18px/1.2 Archivo,sans-serif;text-decoration:none;border:0;cursor:pointer;box-shadow:0 10px 30px -10px rgba(255,90,54,.7);transition:transform .15s,background .15s;text-align:center}
+.btn:hover{background:var(--ac2);transform:translateY(-2px)}.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--mt);outline-offset:3px}
+.btn.w{width:100%}.cta{margin-top:28px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.cta.c{align-items:center;text-align:center}
+.safe{font-size:14px;color:var(--mut)}
+/* pendiente */
+.pend{display:inline-block;border:2px dashed var(--pd);color:var(--pd);background:rgba(255,207,63,.08);border-radius:8px;padding:2px 8px;font:700 13px/1.4 Inter,sans-serif;vertical-align:middle}
+.pend.blk{display:block;padding:14px 16px;font-size:14px;margin:12px 0}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,72px);align-items:center}
+.inc{margin-top:16px;font-size:14px;color:var(--mut)}
+.inc b{color:var(--ink)}
+.phone{position:relative;width:min(300px,78vw);aspect-ratio:9/16;margin:0 auto;border-radius:34px;background:#000;border:8px solid #2a2d35;box-shadow:0 40px 80px -30px rgba(255,90,54,.45),0 0 0 1px #3a3e48;overflow:hidden}
+.scr{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 35%,#3a2a6b00,#0000),linear-gradient(160deg,#ff8a5c,#ff5a36 45%,#c63a1f)}
+.ad-top{position:absolute;top:16px;left:14px;right:14px;display:flex;gap:4px}.ad-top i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}.ad-top i::after{content:"";display:block;height:100%;width:0;background:#fff;animation:bar 6s linear infinite}
+.ad-top i:nth-child(2)::after{animation-delay:2s}.ad-top i:nth-child(3)::after{animation-delay:4s}
+.prod{position:absolute;left:50%;top:42%;width:46%;aspect-ratio:1/1.5;transform:translate(-50%,-50%);animation:float 3s ease-in-out infinite}
+.prod svg{width:100%;height:100%;filter:drop-shadow(0 24px 20px rgba(0,0,0,.35))}
+.hook{position:absolute;left:12px;right:12px;top:58px;font:900 23px/1.05 Archivo,sans-serif;color:#fff;text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.25);animation:pop 6s infinite}
+.tag{position:absolute;right:12px;top:52%;background:#fff;color:#c63a1f;font:900 16px/1 Archivo,sans-serif;padding:10px 12px;border-radius:12px;transform:rotate(6deg);animation:tag 6s infinite}
+.ad-cta{position:absolute;left:14px;right:14px;bottom:18px;background:#101114;color:#fff;border-radius:12px;padding:13px;text-align:center;font:800 15px Archivo,sans-serif;animation:cta 6s infinite}
+.cap{text-align:center;font-size:13px;color:var(--mut);margin-top:14px}
+@keyframes bar{to{width:100%}}@keyframes float{50%{transform:translate(-50%,-55%) rotate(-3deg)}}
+@keyframes pop{0%,4%{opacity:0;transform:scale(.6)}10%,92%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes tag{0%,30%{opacity:0;transform:rotate(30deg) scale(.4)}38%,92%{opacity:1;transform:rotate(6deg) scale(1)}100%{opacity:0}}
+@keyframes cta{0%,55%{opacity:0;transform:translateY(30px)}62%,94%{opacity:1;transform:none}100%{opacity:0}}
+/* tarjetas */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.card{background:var(--sf2);border:1px solid var(--ln);border-radius:18px;padding:24px}
+.alt .card{background:var(--bg)}
+.quote{font:800 19px/1.3 Archivo,sans-serif}
+.ic{width:44px;height:44px;border-radius:12px;background:rgba(255,90,54,.14);display:grid;place-items:center;margin-bottom:14px}.ic svg{width:24px;height:24px;stroke:var(--ac);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.m{background:rgba(62,224,195,.12)}.ic.m svg{stroke:var(--mt)}
+.stat{font:900 clamp(30px,4vw,40px)/1 Archivo,sans-serif;color:var(--ac);margin-bottom:8px;white-space:nowrap}
+.src{font-size:13px;color:var(--mut)}
+.cost li{margin-bottom:10px}
+/* mecanismo */
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s;margin-top:28px}
+.step{position:relative;background:var(--sf2);border:1px solid var(--ln);border-radius:18px;padding:26px 22px}
+.step b.n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ac);color:#1a0a05;font:900 20px Archivo,sans-serif;margin-bottom:14px}
+.name{display:inline-block;background:var(--mt);color:#062a24;font:900 15px Archivo,sans-serif;padding:6px 12px;border-radius:8px;margin-bottom:16px}
+/* galería */
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px 18px;scrollbar-width:thin}
+.vid{flex:0 0 min(220px,62vw);scroll-snap-align:start}
+.vf{aspect-ratio:9/16;border-radius:20px;border:2px dashed var(--pd);background:repeating-linear-gradient(135deg,#1b1d23 0 14px,#20232a 14px 28px);display:grid;place-items:center;text-align:center;padding:16px;color:var(--pd);font-weight:700;font-size:14px}
+.vf video{width:100%;height:100%;object-fit:cover;border-radius:18px}
+.vid p{margin:10px 0 0;font-weight:700;text-align:center}
+.gnav{display:flex;gap:10px;justify-content:flex-end}
+.gnav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--ln);background:var(--sf2);color:var(--ink);font-size:20px;cursor:pointer}
+/* lista incluye */
+.list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.list li{display:flex;gap:14px;align-items:flex-start;background:var(--sf2);border:1px solid var(--ln);border-radius:16px;padding:18px}
+.alt .list li{background:var(--bg)}
+.list .ck{flex:none;width:28px;height:28px;border-radius:50%;background:var(--mt);color:#062a24;display:grid;place-items:center;font-weight:900}
+.list .v{margin-left:auto;white-space:nowrap;font-weight:700;color:var(--mut)}
+.bono{border-color:rgba(255,90,54,.5)}
+.bono .k{font:800 13px Inter,sans-serif;color:var(--ac);margin-bottom:6px}
+/* tabla */
+.tw{overflow-x:auto;border-radius:18px;border:1px solid var(--ln)}
+table{width:100%;border-collapse:collapse;min-width:640px;background:var(--sf2)}
+th,td{padding:15px 16px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:top;font-size:15px}
+thead th{font:800 15px Archivo,sans-serif;background:#15171c}
+th[scope=row]{color:var(--mut);font-weight:600;white-space:nowrap}
+.us{background:rgba(255,90,54,.12);color:var(--ink);font-weight:700}
+thead .us{background:var(--ac);color:#1a0a05}
+/* para quien */
+.yes,.no{list-style:none;padding:0;margin:0}.yes li,.no li{padding:10px 0 10px 34px;position:relative;border-bottom:1px solid var(--ln)}
+.yes li::before,.no li::before{position:absolute;left:0;top:9px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px}
+.yes li::before{content:"✓";background:var(--mt);color:#062a24}.no li::before{content:"✕";background:#3a2a2a;color:#ff8a7a}
+/* creador */
+.bio{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.av{width:120px;height:120px;border-radius:50%;background:linear-gradient(145deg,var(--ac),#c63a1f);display:grid;place-items:center;font:900 40px Archivo,sans-serif;color:#1a0a05}
+.nums{display:flex;flex-wrap:wrap;gap:24px;margin-top:14px}.nums div{font-size:14px;color:var(--mut)}.nums b{display:block;font:900 28px Archivo,sans-serif;color:var(--ink)}
+/* precio */
+.price{max-width:560px;margin:0 auto;background:var(--sf2);border:2px solid var(--ac);border-radius:24px;padding:clamp(22px,4vw,36px);box-shadow:0 30px 70px -30px rgba(255,90,54,.55)}
+.price .list li{background:transparent;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:12px 0}
+.big{font:900 clamp(44px,8vw,64px)/1 Archivo,sans-serif;margin:18px 0 4px;white-space:nowrap}
+.old{text-decoration:line-through;color:var(--mut);font-size:18px}
+.gua{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.seal{width:120px;height:120px;border-radius:50%;border:4px solid var(--mt);display:grid;place-items:center;text-align:center;font:900 15px/1.1 Archivo,sans-serif;color:var(--mt)}
+.seal b{display:block;font-size:40px}
+.req{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.req span{background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:12px 16px;font-weight:700}
+/* faq */
+details{background:var(--sf2);border:1px solid var(--ln);border-radius:16px;margin-bottom:12px}
+summary{cursor:pointer;list-style:none;padding:18px 52px 18px 20px;font:800 17px/1.3 Archivo,sans-serif;position:relative;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:20px;top:14px;font-size:26px;color:var(--ac)}
+details[open] summary::after{content:"−"}
+details>div{padding:0 20px 18px;color:var(--mut)}
+footer{padding:36px max(5vw,18px);text-align:center;color:var(--mut);font-size:13px;border-top:1px solid var(--ln)}
+/* flotantes */
+.wa{position:fixed;right:16px;bottom:96px;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.4);z-index:20}
+.wa svg{width:30px;height:30px;fill:#fff}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:19;background:rgba(16,17,20,.94);backdrop-filter:blur(8px);border-top:1px solid var(--ln);padding:10px max(4vw,12px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between}
+.bar .t{font-size:13px;line-height:1.3}.bar .t b{display:block;font:800 16px Archivo,sans-serif}
+.bar .btn{min-height:48px;padding:10px 22px;font-size:16px;flex:none}
+@media(min-width:900px){.bar{display:none}.wa{bottom:24px}body{padding-bottom:0}}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.hero .pic{order:-1}.flow{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cta{align-items:stretch}.btn{width:100%}.bio,.gua{grid-template-columns:minmax(0,1fr);text-align:center}.av,.seal{margin:0 auto}.nums{justify-content:center}.list .v{display:none}.hero .pic .phone{width:min(240px,64vw)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hook,.tag,.ad-cta{opacity:1}}
+</style>
+</head>
+<body>
+
+<!--
+  OPCIONES DE TITULAR (prueba las 3 en Meta Ads):
+  A (en uso): Crea videos animados para tus anuncios en minutos. Sin editor. Sin grabar.
+  B: Tu próximo anuncio ganador no necesita un editor. Necesita creativos nuevos esta semana.
+  C: Deja de quemar productos buenos por falta de videos.
+-->
+
+<div class="top">Precio de lanzamiento. Cuando suba, lo vas a ver anunciado aquí.</div>
+
+<!-- 2. HERO -->
+<header class="band">
+  <div class="in hero">
+    <div>
+      <h1>Crea videos animados para tus anuncios en minutos. Sin editor. Sin grabar.</h1>
+      <p class="lead">Para dueños de tienda que manejan sus propios anuncios en Meta: cuando tu creativo ganador se quema, en vez de pasar horas en CapCut o esperar al editor, sacas videos nuevos de tu producto el mismo día.</p>
+      <div class="cta">
+        <a class="btn buy" href="#precio">Quiero mis creativos animados</a>
+        <span class="safe">Pago seguro · Acceso inmediato · Garantía de <span data-f="garantia"></span> días</span>
+      </div>
+      <p class="inc"><b>Incluye:</b> la herramienta lista para instalar en Claude, video guía de instalación paso a paso y soporte por WhatsApp. <span data-f="incluyeExtra"></span></p>
+    </div>
+    <div class="pic">
+      <div class="phone" role="img" aria-label="Ejemplo ilustrado de un anuncio animado vertical armándose solo">
+        <div class="scr">
+          <div class="ad-top"><i></i><i></i><i></i></div>
+          <div class="hook">¿Tu piel amanece seca?</div>
+          <div class="prod"><svg viewBox="0 0 100 150"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f1ece6"/><stop offset="1" stop-color="#cfc6bc"/></linearGradient></defs><rect x="34" y="4" width="32" height="22" rx="4" fill="#101114"/><rect x="14" y="24" width="72" height="120" rx="18" fill="url(#g)"/><rect x="24" y="62" width="52" height="40" rx="6" fill="#ff5a36"/><rect x="31" y="72" width="38" height="6" rx="3" fill="#fff"/><rect x="31" y="84" width="26" height="5" rx="2.5" fill="#ffd0c2"/><rect x="20" y="30" width="8" height="100" rx="4" fill="#fff" opacity=".7"/></svg></div>
+          <div class="tag">2x1 HOY</div>
+          <div class="ad-cta">Pídelo con pago contra entrega</div>
+        </div>
+      </div>
+      <p class="cap">Ilustración de un anuncio animado. <span class="pend">PENDIENTE: video demo real hecho con la herramienta</span></p>
+    </div>
+  </div>
+</header>
+
+<!-- 3. PROBLEMA -->
+<section class="band alt" id="problema">
+  <div class="in">
+    <h2>Tu anuncio no murió por la campaña. Murió por falta de creativos nuevos.</h2>
+    <p class="lead">Si esto te suena, no estás solo:</p>
+    <div class="grid" id="dolores"></div>
+    <h3 style="margin-top:48px">Lo que pasa por dentro de Meta</h3>
+    <div class="grid" id="datos"></div>
+  </div>
+</section>
+
+<!-- 4. AGITACIÓN -->
+<section class="band">
+  <div class="in nar">
+    <h2>Lo que te cuesta seguir igual</h2>
+    <ul class="cost lead">
+      <li><b>Horas cada semana en CapCut</b> que podrías usar en tu tienda, tus pedidos o tus campañas.</li>
+      <li><b>Dinero en editores</b> que tardan días y no entienden de ventas.</li>
+      <li><b>Productos buenos descartados</b> porque los probaste con 1 o 2 videos y nunca supiste si fallaba el producto o el video.</li>
+      <li><b>Un CPA que sube y sube</b> mientras tu anuncio cansado sigue corriendo porque no tienes con qué reemplazarlo.</li>
+    </ul>
+    <p class="lead">El algoritmo te pide creativos nuevos cada semana. Si no los tienes, pagas la diferencia en cada venta.</p>
+    <div class="cta"><a class="btn buy" href="#precio">Quiero dejar de depender de un editor</a></div>
+  </div>
+</section>
+
+<!-- 5. MECANISMO -->
+<section class="band alt" id="metodo">
+  <div class="in">
+    <span class="name">Método Fábrica de Creativos</span>
+    <h2>No es un curso. Es una herramienta que usas hoy mismo.</h2>
+    <p class="lead">Claude no es solo para escribir textos. Esta skill es un paquete de instrucciones que se instala en Claude y le enseña a crear videos animados de tu producto. Tú pones el producto y el ángulo de venta; Claude arma el video con movimiento, textos y ritmo.</p>
+    <div class="grid" style="margin-top:28px">
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg></div><h3>Tu producto es el protagonista</h3><p class="mut">Son videos animados de tu producto, no avatares falsos ni caras generadas.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div><h3>Tú controlas el texto</h3><p class="mut">Cambias el hook, la oferta y el ángulo cuando quieras. Pruebas más ideas por el mismo dinero.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></div><h3>Variaciones sin empezar de cero</h3><p class="mut">Un mismo producto, varios hooks y ángulos para que Meta tenga qué probar.</p></div>
+    </div>
+    <p class="pend blk">PENDIENTE: qué crea exactamente (tipos de video, duración, formatos 9:16 / 1:1 / 4:5). Ejemplo: "videos animados de producto de 15 a 30 s con textos, transiciones y música".</p>
+  </div>
+</section>
+
+<!-- 6. DEMOSTRACIÓN -->
+<section class="band" id="ejemplos">
+  <div class="in">
+    <h2>Mira lo que sale de la herramienta</h2>
+    <p class="lead">Videos verticales listos para Reels, Stories y el feed. Distintos nichos, mismo proceso.</p>
+    <div class="gal" id="gal" tabindex="0" aria-label="Galería de videos de ejemplo"></div>
+    <div class="gnav"><button type="button" id="prev" aria-label="Anterior">←</button><button type="button" id="next" aria-label="Siguiente">→</button></div>
+    <div class="cta c"><a class="btn buy" href="#precio">Quiero crear videos así</a></div>
+  </div>
+</section>
+
+<!-- 7. 3 PASOS -->
+<section class="band alt" id="pasos">
+  <div class="in">
+    <h2>Cómo funciona en 3 pasos</h2>
+    <div class="flow">
+      <div class="step"><b class="n">1</b><h3>Instala</h3><p class="mut">Sigues el video guía en tu PC con Windows. Si te trabas, nos escribes por WhatsApp.</p></div>
+      <div class="step"><b class="n">2</b><h3>Describe tu producto</h3><p class="mut">Le dices a Claude qué vendes, a quién y con qué ángulo. Sin saber de edición.</p></div>
+      <div class="step"><b class="n">3</b><h3>Descarga y sube a Meta</h3><p class="mut">Recibes tu video animado y lo subes a tu campaña. Tiempo por video: <span data-f="minutos" data-suf=" minutos"></span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. QUÉ INCLUYE -->
+<section class="band" id="incluye">
+  <div class="in nar">
+    <h2>Todo lo que recibes</h2>
+    <ul class="list" id="incl"></ul>
+  </div>
+</section>
+
+<!-- 9. BONOS -->
+<section class="band alt" id="bonos">
+  <div class="in">
+    <h2>Bonos de lanzamiento</h2>
+    <div class="grid" id="bon"></div>
+    <div class="cta c"><a class="btn buy" href="#precio">Quiero la herramienta y los bonos</a></div>
+  </div>
+</section>
+
+<!-- 10. COMPARACIÓN -->
+<section class="band" id="comparacion">
+  <div class="in">
+    <h2>Haz la cuenta</h2>
+    <p class="lead">Las cuentas que invierten poco deberían probar de 3 a 5 creativos nuevos por semana. Así sale cada camino:</p>
+    <div class="tw"><table>
+      <thead><tr><th></th><th>Editor freelance</th><th>UGC contratado</th><th>CapCut tú solo</th><th class="us">Creativos Animados</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Costo</th><td>Pagas cada video</td><td>US$300 a 600 por video</td><td>Gratis, pero te cuesta horas</td><td class="us">Un solo pago: <span data-f="precio"></span></td></tr>
+        <tr><th scope="row">Tiempo por video</th><td>Días de espera</td><td>Unas 2 semanas</td><td>Horas</td><td class="us"><span data-f="minutos" data-suf=" minutos"></span></td></tr>
+        <tr><th scope="row">Variaciones por semana</th><td>Las que puedas pagar</td><td>Muy pocas</td><td>Las que te dé el tiempo</td><td class="us">Varias en el tiempo de una</td></tr>
+        <tr><th scope="row">Dependes de alguien</th><td>Sí</td><td>Sí</td><td>No</td><td class="us">No</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src" style="margin-top:12px">Costo y tiempo del UGC: invideo. Meta de 3 a 5 creativos por semana: Billo.</p>
+  </div>
+</section>
+
+<!-- 11. PARA QUIÉN -->
+<section class="band alt">
+  <div class="in grid">
+    <div class="card"><h3>Es para ti si…</h3><ul class="yes">
+      <li>Tienes una tienda (dropshipping, Shopify o contra entrega) y manejas tus propios anuncios en Meta.</li>
+      <li>Inviertes entre US$10 y US$100 al día y necesitas creativos nuevos cada semana.</li>
+      <li>No quieres salir en cámara ni pagar creadores UGC.</li>
+      <li>Eres media buyer o agencia pequeña y necesitas volumen para varios clientes.</li>
+      <li>Haces videos para tiendas y quieres entregar más rápido.</li>
+    </ul></div>
+    <div class="card"><h3>No es para ti si…</h3><ul class="no">
+      <li>Buscas un botón mágico que te garantice ventas. Esto te da creativos; las ventas dependen de tu producto, tu oferta y tu campaña.</li>
+      <li>No tienes una PC con Windows.</li>
+      <li>No piensas pagar un plan de Claude.</li>
+      <li>Vendes servicios sin un producto físico que mostrar.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- 12. CREADOR -->
+<section class="band" id="creador">
+  <div class="in nar bio">
+    <div class="av" aria-hidden="true">LA</div>
+    <div>
+      <h2>Quién está detrás</h2>
+      <p class="lead">Soy Luis Alfonseca. He invertido más de US$10,000 en Meta Ads y he mentoreado a más de 50 personas en ecommerce. Hice esta herramienta porque vi el mismo problema una y otra vez: el anuncio se quema y no hay con qué reemplazarlo.</p>
+      <div class="nums"><div><b>+US$10,000</b>invertidos en Meta Ads</div><div><b>+50</b>personas mentoreadas</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. TESTIMONIOS: se omite hasta tener testimonios reales con permiso. -->
+
+<!-- 14. PRECIO -->
+<section class="band alt" id="precio">
+  <div class="in">
+    <h2 style="text-align:center">Todo lo que te llevas hoy</h2>
+    <div class="price">
+      <ul class="list" id="stack"></ul>
+      <div style="text-align:center">
+        <div class="old" id="old"></div>
+        <div class="big"><span data-f="precio"></span></div>
+        <p class="mut sm">Pago único. Precio de lanzamiento.</p>
+        <a class="btn buy w" href="#precio">Sí, quiero mis creativos animados</a>
+        <p class="safe" style="margin-top:12px">Pago seguro · Acceso inmediato a tu correo · Garantía de <span data-f="garantia"></span> días</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15. GARANTÍA -->
+<section class="band" id="garantia">
+  <div class="in nar gua">
+    <div class="seal"><div><b data-f="garantia"></b>días</div></div>
+    <div>
+      <h2>Pruébala sin riesgo</h2>
+      <p class="lead">Tienes <span data-f="garantia"></span> días para instalarla y crear tus videos. Si no es para ti, pides tu reembolso desde la plataforma de pago y te devuelven el 100 %. Sin preguntas y sin letra pequeña.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16. REQUISITOS -->
+<section class="band alt" id="requisitos">
+  <div class="in nar">
+    <h2>Lo que necesitas</h2>
+    <p class="lead">Para ser claros desde el principio:</p>
+    <div class="req"><span>PC con Windows</span><span>Plan de pago de Claude</span></div>
+    <p class="pend blk">PENDIENTE: plan de Claude exacto y programas que instala la skill (confírmalo probándola en otra PC).</p>
+  </div>
+</section>
+
+<!-- 17. FAQ -->
+<section class="band" id="faq">
+  <div class="in nar">
+    <h2>Preguntas frecuentes</h2>
+    <div id="faqs"></div>
+  </div>
+</section>
+
+<!-- 18. CTA FINAL -->
+<section class="band alt">
+  <div class="in nar" style="text-align:center">
+    <h2>Tu próximo anuncio no puede esperar al editor</h2>
+    <p class="lead" style="margin-inline:auto">Cada semana sin creativos nuevos es una semana pagando más por venta. Instala la herramienta hoy y sube tu próximo video sin depender de nadie.</p>
+    <div class="cta c"><a class="btn buy" href="#precio">Quiero empezar hoy</a><span class="safe">Garantía de <span data-f="garantia"></span> días</span></div>
+  </div>
+</section>
+
+<footer>
+  <p>Creativos Animados en Minutos · Luis Alfonseca</p>
+  <p>Este producto no garantiza ventas ni resultados en tus campañas: te ayuda a producir creativos más rápido y más barato. Claude es una herramienta de Anthropic; este producto no está afiliado a Anthropic ni a Meta.</p>
+  <p>Fuentes de los datos: Koro, Segwise, Billo, invideo, RocketShip HQ.</p>
+</footer>
+
+<!-- 19. FLOTANTES -->
+<a class="wa" id="wa" href="#" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg></a>
+<div class="bar"><div class="t"><b data-f="precio"></b>Precio de lanzamiento</div><a class="btn buy" href="#precio">Comprar ahora</a></div>
+
+<script>
+{
+/* ====== DATOS DE LA OFERTA: rellena aquí (vacío = recuadro PENDIENTE) ====== */
+const C = {
+  hotmart: "",           // link de pago de Hotmart, ej. https://pay.hotmart.com/XXXX
+  whatsapp: "",          // solo números con código de país, ej. 1809XXXXXXX
+  precio: "",            // ej. US$37
+  precioRef: "",         // precio tachado, SOLO si es real
+  garantia: "7",         // días (mínimo de Hotmart)
+  minutos: "",           // tiempo por video que mediste tú mismo, ej. "10"
+  incluyeExtra: "",      // ej. "Además: 20 prompts por tipo de anuncio."
+  videos: [              // src: link o archivo .mp4 del video de ejemplo
+    {nicho:"Belleza",src:""},{nicho:"Salud",src:""},{nicho:"Hogar",src:""},
+    {nicho:"Gadgets",src:""},{nicho:"Moda",src:""},{nicho:"Mascotas",src:""}
+  ],
+  incluye: [             // valor: déjalo vacío si no tienes uno real
+    {t:"La skill de videos animados para Claude",d:"Lista para instalar en tu PC con Windows.",valor:""},
+    {t:"Video guía de instalación paso a paso",d:"La instalas siguiendo solo el video.",valor:""},
+    {t:"Soporte por WhatsApp",d:"Si te trabas instalando, te ayudamos.",valor:""},
+    {t:"",d:"Ejemplo: 20 prompts por tipo de anuncio",valor:""}
+  ],
+  bonos: [
+    {t:"",d:"Sugerencia: 50 hooks para Meta Ads",valor:""},
+    {t:"",d:"Sugerencia: plantillas de guiones",valor:""},
+    {t:"",d:"Sugerencia: grupo de soporte",valor:""}
+  ]
+};
+/* ========================================================================== */
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pend = t => `<span class="pend">PENDIENTE: ${esc(t)}</span>`;
+const labels = {precio:"precio",garantia:"días",minutos:"minutos medidos",incluyeExtra:"resto de lo que incluye"};
+
+document.querySelectorAll("[data-f]").forEach(el => {
+  const v = C[el.dataset.f];
+  if (v) el.textContent = v + (el.dataset.suf || "");
+  else el.innerHTML = pend(labels[el.dataset.f] || el.dataset.f);
+});
+
+const old = document.getElementById("old");
+if (C.precioRef) old.textContent = "Antes " + C.precioRef; else old.remove();
+
+const buyHref = C.hotmart || "#precio";
+document.querySelectorAll(".buy").forEach(a => {
+  a.href = buyHref;
+  if (C.hotmart) { a.target = "_blank"; a.rel = "noopener"; }
+});
+
+const wa = document.getElementById("wa");
+if (C.whatsapp) {
+  wa.href = "https://wa.me/" + C.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent("Hola, tengo una duda sobre los Creativos Animados");
+  wa.target = "_blank"; wa.rel = "noopener";
+} else {
+  wa.title = "PENDIENTE: número de WhatsApp";
+  wa.addEventListener("click", e => { e.preventDefault(); wa.style.outline = "3px dashed #ffcf3f"; });
+}
+
+const dolores = [
+  "Mi anuncio ganador se quemó y no tengo qué subir.",
+  "El CPA se dispara y no sé si es la campaña o el creativo.",
+  "Paso horas en CapCut y el resultado se ve amateur.",
+  "El editor me cobra caro, tarda días y no entiende de ventas.",
+  "No quiero salir en cámara y no tengo para pagar creadores UGC.",
+  "Descarto productos con 1 o 2 videos sin saber si el problema era el video."
+];
+document.getElementById("dolores").innerHTML = dolores.map(d => `<div class="card"><p class="quote">“${esc(d)}”</p></div>`).join("");
+
+const datos = [
+  {n:"Días",t:"es lo que puede durar hoy un creativo en Meta antes de agotarse; los mejores aguantan pocas semanas.",s:"Koro · Segwise"},
+  {n:"x2",t:"Cuando tu costo por resultado se duplica, Meta marca tu anuncio con “Creative fatigue”.",s:"RocketShip HQ"},
+  {n:"3 a 5",t:"creativos nuevos por semana debería probar una tienda que invierte poco.",s:"Billo"},
+  {n:"US$300+",t:"cuesta un video UGC contratado (hasta US$600) y tarda unas 2 semanas.",s:"invideo"}
+];
+document.getElementById("datos").innerHTML = datos.map(d => `<div class="card"><div class="stat">${esc(d.n)}</div><p>${esc(d.t)}</p><div class="src">Fuente: ${esc(d.s)}</div></div>`).join("");
+
+document.getElementById("gal").innerHTML = C.videos.map(v => `<div class="vid"><div class="vf">${v.src ? `<video src="${esc(v.src)}" muted loop playsinline controls preload="metadata"></video>` : `PENDIENTE: video de ejemplo de ${esc(v.nicho.toLowerCase())}`}</div><p>${esc(v.nicho)}</p></div>`).join("");
+const gal = document.getElementById("gal");
+const move = d => gal.scrollBy({left: d * (gal.querySelector(".vid").offsetWidth + 16), behavior: "smooth"});
+document.getElementById("prev").addEventListener("click", () => move(-1));
+document.getElementById("next").addEventListener("click", () => move(1));
+gal.addEventListener("keydown", e => { if (e.key === "ArrowRight") move(1); if (e.key === "ArrowLeft") move(-1); });
+
+const item = x => `<li><span class="ck">✓</span><div><b>${x.t ? esc(x.t) : pend("nombre del componente")}</b><div class="mut sm">${esc(x.d)}</div></div><span class="v">${x.valor ? "Valor " + esc(x.valor) : ""}</span></li>`;
+document.getElementById("incl").innerHTML = C.incluye.map(item).join("") + (C.incluye.some(x => !x.valor) ? `<li style="border:0;padding:0;background:none">${pend("valor de cada componente (solo valores reales)")}</li>` : "");
+document.getElementById("bon").innerHTML = C.bonos.map((b, i) => `<div class="card bono"><div class="k">Bono ${i + 1}</div><h3>${b.t ? esc(b.t) : pend("nombre del bono")}</h3><p class="mut">${esc(b.d)}</p><p class="sm">${b.valor ? "Valor: " + esc(b.valor) : pend("valor")}</p></div>`).join("");
+document.getElementById("stack").innerHTML = [...C.incluye, ...C.bonos.map((b, i) => ({...b, t: b.t ? "Bono: " + b.t : ""}))].map(item).join("");
+
+const faqs = [
+  ["¿Qué necesito para usarla?", "Una PC con Windows y un plan de pago de Claude. Todo lo demás viene explicado en la guía."],
+  ["¿Funciona para mi nicho?", "Sirve para cualquier producto físico: belleza, salud, hogar, gadgets, moda y más."],
+  ["¿Y si no sé instalarla?", "Tienes un video paso a paso y soporte por WhatsApp. No necesitas saber de programación ni de edición."],
+  ["¿Los videos pasan las políticas de Meta?", "Tú controlas el texto de cada video. La guía incluye buenas prácticas para no prometer de más y evitar rechazos."],
+  ["¿Por qué no uso CapCut gratis?", "Puedes. Pero cada video te toma horas. Aquí produces varias variaciones en el tiempo que te toma hacer una."],
+  ["¿Es otro curso?", "No. Es una herramienta: la instalas y la usas el mismo día para crear tus videos."],
+  ["¿Y si no me funciona?", `Tienes ${C.garantia || "PENDIENTE"} días de garantía. Pides tu reembolso desde la plataforma de pago y te devuelven el 100 %.`],
+  ["¿Cómo recibo el acceso?", "Después del pago te llega un correo con el acceso a la herramienta y a la guía de instalación."]
+];
+document.getElementById("faqs").innerHTML = faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${esc(a)}</div></details>`).join("");
+}
+</script>
+</body>
+</html>
