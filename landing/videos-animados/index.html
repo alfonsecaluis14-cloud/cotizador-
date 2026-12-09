@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Creativos Animados en Minutos</title>
-<meta name="claude:search" content="Página de ventas en español para una herramienta que crea videos animados de producto para anuncios de Meta. Presenta el problema de la fatiga creativa, cómo funciona en 3 pasos, galería de ejemplos verticales, comparación de costos, precio, garantía y preguntas frecuentes. Fondo oscuro con botones de compra coral, como una landing de producto digital para tiendas online.">
+<meta name="claude:search" content="Página de ventas en español para una herramienta que crea videos animados de producto para anuncios de Meta. Presenta el problema de la fatiga creativa, cómo funciona en 3 pasos, galería de ejemplos verticales, comparación de costos, precio y preguntas frecuentes. Fondo oscuro con botones de compra coral, como una landing de producto digital para tiendas online.">
 <meta name="description" content="Crea videos animados para tus anuncios de Meta en minutos, sin editor y sin grabar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,9 +110,6 @@ thead .us{background:var(--ac);color:#1a0a05}
 .price .list li{background:transparent;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:12px 0}
 .big{font:900 clamp(44px,8vw,64px)/1 Archivo,sans-serif;margin:18px 0 4px;white-space:nowrap}
 .old{text-decoration:line-through;color:var(--mut);font-size:18px}
-.gua{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
-.seal{width:120px;height:120px;border-radius:50%;border:4px solid var(--mt);display:grid;place-items:center;text-align:center;font:900 15px/1.1 Archivo,sans-serif;color:var(--mt)}
-.seal b{display:block;font-size:40px}
 .req{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
 .req span{background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:12px 16px;font-weight:700}
 /* faq */
@@ -127,11 +124,11 @@ footer{padding:36px max(5vw,18px);text-align:center;color:var(--mut);font-size:1
 .wa{position:fixed;right:16px;bottom:96px;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.4);z-index:20}
 .wa svg{width:30px;height:30px;fill:#fff}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:19;background:rgba(16,17,20,.94);backdrop-filter:blur(8px);border-top:1px solid var(--ln);padding:10px max(4vw,12px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between}
-.bar .t{font-size:13px;line-height:1.3}.bar .t b{display:block;font:800 16px Archivo,sans-serif}
+.bar .t{font-size:13px;line-height:1.3;white-space:nowrap}.bar .t b{display:block;font:800 16px Archivo,sans-serif}
 .bar .btn{min-height:48px;padding:10px 22px;font-size:16px;flex:none}
 @media(min-width:900px){.bar{display:none}.wa{bottom:24px}body{padding-bottom:0}}
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.hero .pic{order:-1}.flow{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.cta{align-items:stretch}.btn{width:100%}.bio,.gua{grid-template-columns:minmax(0,1fr);text-align:center}.av,.seal{margin:0 auto}.nums{justify-content:center}.list .v{display:none}.hero .pic .phone{width:min(240px,64vw)}}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cta{align-items:stretch}.btn{width:100%}.bio{grid-template-columns:minmax(0,1fr);text-align:center}.av{margin:0 auto}.nums{justify-content:center}.list .v{display:none}.hero .pic .phone{width:min(240px,64vw)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hook,.tag,.ad-cta{opacity:1}}
 </style>
 </head>
@@ -143,8 +140,6 @@ footer{padding:36px max(5vw,18px);text-align:center;color:var(--mut);font-size:1
   B: Tu próximo anuncio ganador no necesita un editor. Necesita creativos nuevos esta semana.
   C: Deja de quemar productos buenos por falta de videos.
 -->
-
-<div class="top">Precio de lanzamiento. Cuando suba, lo vas a ver anunciado aquí.</div>
 
 <!-- 2. HERO -->
 <header class="band">
@@ -262,13 +257,13 @@ footer{padding:36px max(5vw,18px);text-align:center;color:var(--mut);font-size:1
     <div class="tw"><table>
       <thead><tr><th></th><th>Editor freelance</th><th>UGC contratado</th><th>CapCut tú solo</th><th class="us">Creativos Animados</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Costo</th><td>Pagas cada video</td><td>US$300 a 600 por video</td><td>Gratis, pero te cuesta horas</td><td class="us">Un solo pago: <span data-f="precio"></span></td></tr>
+        <tr><th scope="row">Costo</th><td>Pagas cada video</td><td>RD$2,000 a 5,000 por video</td><td>Gratis, pero te cuesta horas</td><td class="us">Un solo pago: <span data-f="precio"></span></td></tr>
         <tr><th scope="row">Tiempo por video</th><td>Días de espera</td><td>Unas 2 semanas</td><td>Horas</td><td class="us"><span data-f="minutos" data-suf=" minutos"></span></td></tr>
         <tr><th scope="row">Variaciones por semana</th><td>Las que puedas pagar</td><td>Muy pocas</td><td>Las que te dé el tiempo</td><td class="us">Varias en el tiempo de una</td></tr>
         <tr><th scope="row">Dependes de alguien</th><td>Sí</td><td>Sí</td><td>No</td><td class="us">No</td></tr>
       </tbody>
     </table></div>
-    <p class="src" style="margin-top:12px">Costo y tiempo del UGC: invideo. Meta de 3 a 5 creativos por semana: Billo.</p>
+    <p class="src" style="margin-top:12px">Tiempo de entrega del UGC: invideo. Meta de 3 a 5 creativos por semana: Billo.</p>
   </div>
 </section>
 
@@ -314,21 +309,10 @@ footer{padding:36px max(5vw,18px);text-align:center;color:var(--mut);font-size:1
       <div style="text-align:center">
         <div class="old" id="old"></div>
         <div class="big"><span data-f="precio"></span></div>
-        <p class="mut sm">Pago único. Precio de lanzamiento.</p>
+        <p class="mut sm">Pago único. Más o menos lo que te cuesta un solo video UGC (RD$2,000 a 5,000), pero para crear todos los videos que quieras.</p>
         <a class="btn buy w" href="#precio">Sí, quiero mis creativos animados</a>
         <p class="safe" style="margin-top:12px">Pago seguro · Acceso inmediato a tu correo · Garantía de <span data-f="garantia"></span> días</p>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- 15. GARANTÍA -->
-<section class="band" id="garantia">
-  <div class="in nar gua">
-    <div class="seal"><div><b data-f="garantia"></b>días</div></div>
-    <div>
-      <h2>Pruébala sin riesgo</h2>
-      <p class="lead">Tienes <span data-f="garantia"></span> días para instalarla y crear tus videos. Si no es para ti, pides tu reembolso desde la plataforma de pago y te devuelven el 100 %. Sin preguntas y sin letra pequeña.</p>
     </div>
   </div>
 </section>
@@ -368,7 +352,7 @@ footer{padding:36px max(5vw,18px);text-align:center;color:var(--mut);font-size:1
 
 <!-- 19. FLOTANTES -->
 <a class="wa" id="wa" href="#" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg></a>
-<div class="bar"><div class="t"><b data-f="precio"></b>Precio de lanzamiento</div><a class="btn buy" href="#precio">Comprar ahora</a></div>
+<div class="bar"><div class="t"><b data-f="precio"></b>Pago único</div><a class="btn buy" href="#precio">Comprar ahora</a></div>
 
 <script>
 {
@@ -376,7 +360,7 @@ footer{padding:36px max(5vw,18px);text-align:center;color:var(--mut);font-size:1
 const C = {
   hotmart: "",           // link de pago de Hotmart, ej. https://pay.hotmart.com/XXXX
   whatsapp: "",          // solo números con código de país, ej. 1809XXXXXXX
-  precio: "",            // ej. US$37
+  precio: "US$47",       // pago único
   precioRef: "",         // precio tachado, SOLO si es real
   garantia: "7",         // días (mínimo de Hotmart)
   minutos: "",           // tiempo por video que mediste tú mismo, ej. "10"
@@ -441,7 +425,7 @@ const datos = [
   {n:"Días",t:"es lo que puede durar hoy un creativo en Meta antes de agotarse; los mejores aguantan pocas semanas.",s:"Koro · Segwise"},
   {n:"x2",t:"Cuando tu costo por resultado se duplica, Meta marca tu anuncio con “Creative fatigue”.",s:"RocketShip HQ"},
   {n:"3 a 5",t:"creativos nuevos por semana debería probar una tienda que invierte poco.",s:"Billo"},
-  {n:"US$300+",t:"cuesta un video UGC contratado (hasta US$600) y tarda unas 2 semanas.",s:"invideo"}
+  {n:"RD$2,000+",t:"cuesta cada video UGC contratado (hasta RD$5,000) y tarda unas 2 semanas en llegar. Aquí pagas US$47 una sola vez y creas los videos que necesites.",s:"precios de creadores UGC en RD · invideo"}
 ];
 document.getElementById("datos").innerHTML = datos.map(d => `<div class="card"><div class="stat">${esc(d.n)}</div><p>${esc(d.t)}</p><div class="src">Fuente: ${esc(d.s)}</div></div>`).join("");
 
