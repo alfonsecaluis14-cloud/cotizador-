@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+
+@theme {
+  --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --color-crema: #fbf7ec;
+  --color-masa: #f1ead7;
+  --color-linea: #ddd3b8;
+  --color-tinta: #1d2b22;
+  --color-suave: #55624f;
+  --color-verde: #1c6e45;
+  --color-hondo: #10492d;
+  --color-hoja: #a8d08a;
+  --color-brote: #dcebc8;
+  --color-ambar: #f2bb52;
+  --color-miel: #fbe6bb;
+  --color-tostado: #553500;
+}
+
+html {
+  font-size: 112.5%; /* 18 px, y respeta el tamaño de letra que la persona eligió */
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-crema);
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
+  overscroll-behavior-y: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-tinta);
+  outline-offset: 2px;
+}
+
+h1:focus {
+  outline: none;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+.cifra {
+  font-variant-numeric: tabular-nums;
+}
+
+dialog::backdrop {
+  background: rgb(29 43 34 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
